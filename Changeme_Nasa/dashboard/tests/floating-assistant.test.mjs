@@ -162,16 +162,27 @@ describe('scientific assistant', () => {
     expect(answer.citations).toEqual([])
   })
 
-  it('bounds the history, accepts only known filters and discards invalid chart windows', () => {
+  it('bounds the history and accepts only known filters', () => {
     const input = parseChatRequest({
       message: 'Explain this chart',
-      context: { chart: { kind: 'gas', channel: 'co2', from: 0, to: 61 }, activeFilters: { q: 'sibal', unknown: 'drop' } },
+      context: { chart: { kind: 'gas', channel: 'co2', from: 0, to: 60 }, activeFilters: { q: 'sibal', unknown: 'drop' } },
       conversationHistory: Array.from({ length: 9 }, () => ({ question: 'X'.repeat(600), subjects: [a] })),
     })
-    expect(input.context.chart.from).toBeUndefined()
+    expect(input.context.chart.from).toBe(0)
     expect(input.context.activeFilters).toEqual({ q: 'sibal' })
     expect(input.conversationHistory).toHaveLength(4)
     expect(input.conversationHistory[0].question).toHaveLength(300)
+  })
+
+  it.each([{ kind: 'gas', from: 0, to: 61 }, { kind: 'overlay', from: -1, to: 10 },
+    { kind: 'gas', from: 0 }, { kind: 'gas', channel: 'temperature' }])(
+    'rejects invalid chart context instead of silently explaining a default window: %j', chart => {
+      expect(parseChatRequest({ message: 'Explain this chart', context: { chart } })).toBeUndefined()
+    },
+  )
+
+  it.each(['101', '-1', 'Infinity', 'not a number', ' ', '0x10'])('rejects an invalid scenario oxygen value %s', oxygen => {
+    expect(parseChatRequest({ message: 'Explain this ranking chart', context: { scenario: { oxygen } } })).toBeUndefined()
   })
 })
 
@@ -183,7 +194,7 @@ describe('public Edge endpoint', () => {
       return Response.json(await reader(path.pathname.split('/').at(-1), Object.fromEntries(path.searchParams)))
     }))
     const payload = body => new Request('https://example.com/functions/v1/chart-assistant', {
-      method: 'POST', body: JSON.stringify(body),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     })
     const chatReply = await handle(payload({ mode: 'chat', message: 'Explain this chart', context: { experimentId: a } }))
     expect((await chatReply.json()).status).toBe('ANSWERED')
@@ -222,7 +233,7 @@ it('asks the existing Groq adapter for evidence IDs and rejects provider-authore
   })
   vi.stubGlobal('fetch', fetcher)
   const response = await handle(new Request('https://supabase.example/functions/v1/chart-assistant', {
-    method: 'POST', body: JSON.stringify({ mode: 'chat', message: 'What does this chart show?', context: { experimentId: a } }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'chat', message: 'What does this chart show?', context: { experimentId: a } }),
   }))
   const reply = await response.json()
   expect(reply.provider).toBe('groq')
@@ -236,7 +247,7 @@ it('keeps the public chat available when the configured Edge Function rejects th
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Invalid trial' }, { status: 400 })))
   try {
     const message = { message: 'What studies does SoFIE run?', context: { currentPage: '/resources' } }
-    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(message))]), { method: 'POST' })
+    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(message))]), { method: 'POST', headers: { 'content-type': 'application/json' } })
     const res = { writeHead: vi.fn(), end: vi.fn() }
     await handleAssistant(req, res)
     expect(res.writeHead).toHaveBeenCalledWith(200, expect.any(Object))

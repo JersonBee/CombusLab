@@ -5,6 +5,13 @@
   "installCommand": "npm ci --prefix Changeme_Nasa && npm ci --prefix Changeme_Nasa/dashboard",
   "outputDirectory": "Changeme_Nasa/dashboard/dist",
   "routes": [
+    { "src": "/(.*)", "headers": {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Content-Security-Policy": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    }, "continue": true },
     { "handle": "filesystem" },
     { "src": "/api(?:/.*)?", "dest": "/api/router" },
     { "src": "/.*", "dest": "/index.html" }

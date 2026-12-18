@@ -58,7 +58,8 @@ export function hasChannelReadings(series: ComparisonSeries, channel: Channel) {
 }
 
 export function channelUnit(series: ComparisonSeries, channel: Channel) {
-  return series.units.find(item => item.channel === channel)?.unit
+  const units = series.units.filter(item => item.channel === channel)
+  return units.length === 1 && ['%', 'ppm'].includes(units[0].unit) ? units[0].unit : undefined
 }
 
 export function overlayLimitation(a: ComparisonSeries, b: ComparisonSeries, channel: Channel) {
@@ -69,6 +70,8 @@ export function overlayLimitation(a: ComparisonSeries, b: ComparisonSeries, chan
   if (!unit || unit !== channelUnit(b, channel)) return 'The units are missing or differ for this channel.'
   if (a.time_reference !== 'first_calibrated_record' || b.time_reference !== a.time_reference ||
       a.time_unit !== 's' || b.time_unit !== 's') return 'The time references are incompatible.'
+  if ([a, b].some(series => series.rows.some((row, index) => !Number.isFinite(row.time_s) ||
+    (index > 0 && row.time_s <= series.rows[index - 1].time_s)))) return 'The time references are incompatible.'
   if (a.truncated || b.truncated) return 'Choose a smaller window to compare both series completely.'
   return ''
 }

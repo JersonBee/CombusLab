@@ -1,5 +1,6 @@
 import type { ChartContext, ChatContext } from './chatContract.ts'
 import { objectives, type Scenario } from '../_shared/scientificEvidence.ts'
+import { scenarioError } from '../_shared/scenarios.ts'
 
 export type ChatRequest = {
   message: string
@@ -35,7 +36,22 @@ export function parseChatRequest(value: unknown): ChatRequest | undefined {
   const kind = kinds.find(item => item === chart.kind) as ChartContext['kind'] | undefined
   const validWindow = typeof from === 'number' && typeof to === 'number' && Number.isFinite(from) && Number.isFinite(to) &&
     from >= 0 && to >= from && to - from <= 60
+  // An explicitly invalid selection must never become an explanation of defaults.
+  if ((kind === 'gas' || kind === 'overlay') &&
+      ((('from' in chart || 'to' in chart) && !validWindow) ||
+       ('channel' in chart && chart.channel !== 'o2' && chart.channel !== 'co2'))) return
   const scenario = record(raw.scenario)
+  const parsedScenario: Scenario | undefined = Object.keys(scenario).length ? {
+    gravity: text(scenario.gravity, 50), oxygen: text(scenario.oxygen, 20), pressure: text(scenario.pressure, 20),
+    airflow: text(scenario.airflow, 20), material: text(scenario.material, 100),
+    objective: Object.keys(objectives).find(key => key === scenario.objective) as Scenario['objective'] ?? '',
+  } : undefined
+  if (parsedScenario) {
+    if (['oxygen', 'pressure', 'airflow'].some(field => field in scenario &&
+        (typeof scenario[field] !== 'string' || String(scenario[field]).length > 20 ||
+         (scenario[field] !== '' && !String(scenario[field]).trim())))) return
+    if (scenarioError(parsedScenario)) return
+  }
   const rawFilters = record(raw.activeFilters)
   const activeFilters = Object.fromEntries(filters.flatMap(name => {
     const value = text(rawFilters[name], 120)
@@ -53,11 +69,7 @@ export function parseChatRequest(value: unknown): ChatRequest | undefined {
         .flatMap(value => matching(value, trial) ?? []))] : [],
       chart: kind ? { kind, channel: chart.channel === 'o2' || chart.channel === 'co2' ? chart.channel : undefined,
         from: validWindow ? from : undefined, to: validWindow ? to : undefined } : undefined,
-      scenario: Object.keys(scenario).length ? {
-        gravity: text(scenario.gravity, 50), oxygen: text(scenario.oxygen, 20), pressure: text(scenario.pressure, 20),
-        airflow: text(scenario.airflow, 20), material: text(scenario.material, 100),
-        objective: Object.keys(objectives).find(key => key === scenario.objective) as Scenario['objective'] ?? '',
-      } : undefined,
+      scenario: parsedScenario,
       activeFilters,
     },
     conversationHistory: Array.isArray(request.conversationHistory) ? request.conversationHistory.slice(-4).map(item => {

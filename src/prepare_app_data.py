@@ -78,7 +78,7 @@ def main():
     os.replace(temporary, target)
     with ZipFile(output / "NASA_DATOS_APLICATIVO_v0.5.zip", "w", ZIP_DEFLATED) as package:
         package.write(target, target.name)
-        package.write(ROOT / "DATOS_APLICATIVO.md", "DATOS_APLICATIVO.md")
+        package.write(ROOT / "datasets/README.en.md", "README.md")
         package.write(source / "sincronizacion.json", "sincronizacion.json")
     print(counts)
 

@@ -17,7 +17,7 @@ def make_zip(name,files):
 def main():
  OUTPUT.mkdir(exist_ok=True)
  processed=ROOT/'data/expanded_processed'
- common=[ROOT/'DATASET_AMPLIADO_README.md',ROOT/'DATASET_README.md',ROOT/'requirements.txt']
+ common=[ROOT/'datasets/README.en.md',ROOT/'requirements.txt']
  common+=list((ROOT/'src').glob('*.py'))+list((ROOT/'tests').glob('*.py'))
  common+=list(processed.glob('*.csv'))+list(processed.glob('*.json'))
  common+=[processed/'dataset_sensores_unificado.parquet',processed/'dataset_sensores_unificado.csv.gz',processed/'nasa_expanded.duckdb']

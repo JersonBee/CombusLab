@@ -1,4 +1,5 @@
-import { answerChat, emptyReply, parseChatRequest } from './generated/assistant-evidence.mjs'
+import { Readable } from 'node:stream'
+import { answerChat, emptyReply, parseChatRequest, jsonRequestError, createAdmission, readJsonBody } from './generated/assistant-evidence.mjs'
 import { readSnapshot } from './db.mjs'
 import { readEvidence, readInventory } from './modules/catalog.mjs'
 import { findExperiment, readConditions } from './modules/experiments.mjs'
@@ -6,6 +7,16 @@ import { readSeries } from './modules/series.mjs'
 import cldFlame from './data/psi-21.json' with { type: 'json' }
 
 const errorReply = emptyReply('ERROR')
+const admit = createAdmission()
+
+function allowedOrigins() {
+  return ['https://combuslab.vercel.app',
+    ...(process.env.COMBUSLAB_ASSISTANT_ORIGINS ?? '').split(',').map(value => value.trim()).filter(Boolean),
+    ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : []),
+    ...(process.env.NODE_ENV !== 'production' ? [5173, 4173, 4185, 8787].flatMap(port =>
+      ['http://localhost:' + port, 'http://127.0.0.1:' + port]) : []),
+  ]
+}
 
 function readLocalEvidence(endpoint, params) {
   if (endpoint === 'catalog' && params.view === 'test-days') {
@@ -59,25 +70,25 @@ export async function handleAssistant(request, response) {
     response.setHeader('Allow', 'POST')
     return send(405, errorReply)
   }
-
-  let input
-  try {
-    let size = 0
-    const chunks = []
-    for await (const chunk of request.iterator({ destroyOnReturn: false })) {
-      size += chunk.length
-      if (size > 8192) {
-        request.resume()
-        return send(413, errorReply)
-      }
-      chunks.push(chunk)
-    }
-    input = parseChatRequest(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-  } catch {
-    return send(400, errorReply)
+  const headers = new Headers(Object.entries(request.headers ?? {}).flatMap(([name, value]) =>
+    typeof value === 'string' ? [[name, value]] : []))
+  const invalid = jsonRequestError(headers, allowedOrigins(), true)
+  if (invalid) return send(invalid, errorReply)
+  const release = admit()
+  if (!release) {
+    response.setHeader('Retry-After', '5')
+    return send(429, emptyReply('ERROR', 'The assistant is busy. Retry shortly.'))
   }
-  if (!input) return send(400, errorReply)
+  try {
+    let input
+    try {
+      input = parseChatRequest(await readJsonBody(Readable.toWeb(request)))
+    } catch (error) {
+      return send([408, 413].includes(error?.status) ? error.status : 400, errorReply)
+    }
+    if (!input) return send(400, errorReply)
 
-  const reply = await askEdge(input) ?? await answerChat(input, readLocalEvidence, async () => null)
-  return send(reply.status === 'ERROR' ? 503 : 200, reply)
+    const reply = await askEdge(input) ?? await answerChat(input, readLocalEvidence, async () => null)
+    return send(reply.status === 'ERROR' ? 503 : 200, reply)
+  } finally { release() }
 }

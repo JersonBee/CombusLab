@@ -5,14 +5,29 @@ import { createEvidenceReader } from './retrieval.ts'
 import { completions, selectScientificEvidence } from './providers.ts'
 import { channels, chartObservations, summarizeChart, type Channel } from './evidence.ts'
 import { reserveAssistantRequest } from './quota.ts'
+import { createAdmission, jsonRequestError, readJsonBody } from '../_shared/requestSecurity.ts'
+const admit = createAdmission()
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 
 export async function handle(request: Request) {
   const origin = request.headers.get('Origin')
   const allowedOrigins = (Deno.env.get('COMBUSLAB_ASSISTANT_ORIGINS') ?? '').split(',').map((item) => item.trim())
   if (origin && !allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed' }, 403)
-  const response = request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await explain(request)
+  let response: Response
+  if (request.method === 'OPTIONS') response = new Response(null, { status: 204 })
+  else if (request.method !== 'POST') response = json({ error: 'Use POST' }, 405)
+  else {
+    const invalid = jsonRequestError(request.headers, allowedOrigins)
+    if (invalid) response = json({ error: 'Request rejected' }, invalid)
+    else {
+      const release = admit()
+      if (!release) response = json({ error: 'Assistant busy; retry shortly' }, 429)
+      else { try { response = await explain(request) } finally { release() } }
+    }
+  }
   response.headers.set('Cache-Control', 'no-store')
+  response.headers.set('X-Content-Type-Options', 'nosniff')
+  if (response.status === 429) response.headers.set('Retry-After', '5')
   if (origin) {
     response.headers.set('Access-Control-Allow-Origin', origin)
     response.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS')
@@ -29,26 +44,11 @@ async function explain(request: Request) {
 
   let chart: Record<string, unknown>
   try {
-    // Bound the request before parsing, including requests without Content-Length.
-    const reader = request.body?.getReader()
-    if (!reader) return json({ error: 'Missing JSON' }, 400)
-    let bytes = 0
-    let text = ''
-    const decoder = new TextDecoder()
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      bytes += value.byteLength
-      if (bytes > 8192) {
-        await reader.cancel()
-        return json({ error: 'Request too large' }, 413)
-      }
-      text += decoder.decode(value, { stream: true })
-    }
-    chart = JSON.parse(text + decoder.decode())
+    chart = await readJsonBody(request.body) as Record<string, unknown>
     if (!chart || typeof chart !== 'object' || Array.isArray(chart)) throw new Error('Invalid payload')
-  } catch {
-    return json({ error: 'Invalid JSON' }, 400)
+  } catch (error) {
+    const status = (error as { status?: number })?.status
+    return json({ error: 'Invalid or incomplete JSON' }, status === 408 || status === 413 ? status : 400)
   }
   if (chart.mode === 'chat') {
     const input = parseChatRequest(chart)

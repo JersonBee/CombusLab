@@ -1,1 +1,4 @@
 datasets/acme/**/*.csv -text whitespace=cr-at-eol
+
+# Source checksums refer to exact published bytes on every operating system.
+tests/fixtures/nasa/*.csv -text whitespace=cr-at-eol

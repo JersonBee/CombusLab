@@ -305,7 +305,7 @@ def main():
     dictionary=[{'table':name,'column':str(c),'dtype':str(df[c].dtype),
                  'non_null_count':int(df[c].notna().sum()),'row_count':len(df)} for name,df in tables.items() for c in df.columns]
     pd.DataFrame(dictionary).to_csv(out/'data_dictionary.csv',index=False,encoding='utf-8-sig')
-    (ROOT/'requirements.txt').write_text('\n'.join(f'{p}=={v}' for p,v in versions.items())+'\n',encoding='utf-8')
+    # Installed versions belong in the build report; dependency pins are source inputs.
     (staging/'column_mappings.json').write_text(json.dumps(MAPPING,indent=2,ensure_ascii=False),encoding='utf-8')
     print(json.dumps(report,indent=2,ensure_ascii=False))
 

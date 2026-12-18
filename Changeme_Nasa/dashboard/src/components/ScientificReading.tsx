@@ -6,17 +6,22 @@ export function useReading<T>(url: string) {
   useEffect(() => {
     if (!url) return
     const controller = new AbortController()
+    const timer = setTimeout(() => {
+      controller.abort()
+      setResult({ url, error: 'NASA records took too long to respond. Please retry.' })
+    }, 15000)
     fetch(url, { signal: controller.signal })
       .then(async (response) => {
         const body = await response.json()
         if (!response.ok) throw new Error(body.error ?? 'Request failed')
         return body as T
       })
-      .then((data) => { if (!controller.signal.aborted) setResult({ url, data }) })
+      .then((data) => { clearTimeout(timer); if (!controller.signal.aborted) setResult({ url, data }) })
       .catch((error: unknown) => {
+        clearTimeout(timer)
         if (!controller.signal.aborted) setResult({ url, error: error instanceof Error ? error.message : 'Request failed' })
       })
-    return () => controller.abort()
+    return () => { clearTimeout(timer); controller.abort() }
   }, [url, attempt])
   const current = result?.url === url ? result : undefined
   return { ...current, retry: () => { setResult(undefined); setAttempt((value) => value + 1) } }

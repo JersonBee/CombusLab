@@ -19,6 +19,137 @@ function hasSafeSource(value) {
 		return false;
 	}
 }
+// ../../supabase/functions/_shared/scientificEvidence.ts
+var objectives = {
+	spread: "Flame growth and spread",
+	ignition: "Ignition",
+	extinction: "Extinction and suppression",
+	materials: "Material flammability",
+	soot: "Soot formation"
+};
+var saffireReference = "https://ntrs.nasa.gov/citations/20170000230";
+var saffireHardware = "SAFFIRE enclosure on an uncrewed Cygnus cargo vehicle";
+var bassHardware = "Small test section in the ISS Microgravity Science Glovebox";
+var researchContext = {
+	"PSI-98": {
+		name: "SAFFIRE-I",
+		topics: ["spread", "materials"],
+		hardware: saffireHardware,
+		objective: "Study the growth of a large fire and examine how material flammability in microgravity relates to ground screening.",
+		reference: "https://psi.nasa.gov/physci/repo/data/investigations/PSI-98"
+	},
+	"PSI-99": {
+		name: "SAFFIRE-II",
+		topics: ["spread", "materials"],
+		hardware: saffireHardware,
+		objective: "Examine flame spread on multiple spacecraft-material samples in microgravity.",
+		reference: saffireReference
+	},
+	"PSI-100": {
+		name: "SAFFIRE-III",
+		topics: ["spread", "materials"],
+		hardware: saffireHardware,
+		objective: "Study flame growth and spread using a large solid sample in microgravity.",
+		reference: saffireReference
+	},
+	"PSI-26": {
+		name: "BASS",
+		topics: [
+			"spread",
+			"extinction",
+			"materials"
+		],
+		hardware: bassHardware,
+		objective: "Examine the burning and extinction behavior of different solid fuels in microgravity.",
+		reference: "https://www.nasa.gov/wp-content/uploads/2025/07/burning-and-suppression-of-solids-bass.pdf"
+	},
+	"PSI-25": {
+		name: "BASS-II",
+		topics: [
+			"spread",
+			"ignition",
+			"extinction",
+			"materials"
+		],
+		hardware: bassHardware,
+		objective: "Study ignition, flame growth, spread and extinction of solid fuels in low-velocity forced flow.",
+		reference: "https://psi.nasa.gov/physci/repo/data/investigations/PSI-25"
+	}
+};
+function materialMatches(trial, term) {
+	return [trial.material_original, trial.material_normalized].some((value) => value?.toLowerCase().includes(term.trim().toLowerCase()));
+}
+function hasSensor(trial, sensor) {
+	return trial.series_channels.some((channel) => channel === sensor) || trial.investigation_id === "PSI-25" && trial.has_conditions && (sensor === "o2" || sensor === "co2" || sensor === "co" && trial.has_co);
+}
+function matchesResult(trial, result) {
+	if (result === "series") return trial.has_series;
+	if (result === "conditions") return trial.has_conditions;
+	if (result === "catalog") return !trial.has_series && !trial.has_conditions;
+	return true;
+}
+function trialPath(trial) {
+	return "/discover?" + new URLSearchParams({
+		investigation_id: trial.investigation_id,
+		experiment_id: trial.experiment_id
+	});
+}
+var rankingMethod = {
+	rationale: "Every selected criterion has equal weight. This provides an explicit, reproducible baseline because CombusLab has no validated scenario-specific priorities for weighting these criteria.",
+	formula: "Relevance (%) = 100 × matching criteria / selected criteria, including unavailable criteria.",
+	limits: "Scores describe scenario relevance. Integrated flight investigations use microgravity, which differs from lunar and Martian partial gravity. Total pressure is currently unavailable in this catalog. Review the criterion breakdown before interpreting a score."
+};
+function rankTrial(trial, scenario) {
+	const context = researchContext[trial.investigation_id];
+	const criteria = [];
+	function add(label, evidence, matches) {
+		criteria.push({
+			label,
+			evidence: evidence ?? "Unavailable in integrated evidence",
+			status: evidence === null ? "missing" : matches ? "match" : "different"
+		});
+	}
+	if (scenario.objective) add("Research objective", context?.objective ?? null, context?.topics.includes(scenario.objective));
+	if (scenario.gravity) add("Gravity context", context ? "Flight investigation in microgravity" : null, scenario.gravity === "microgravity");
+	if (scenario.oxygen) {
+		const value = trial.oxygen_ambient_pct;
+		add("Ambient O₂ (±2 percentage points)", value === null ? null : (trial.oxygen_ambient_status === "approximate" ? "Approximately " : "") + value + " % ambient O₂", value !== null && Math.abs(value - Number(scenario.oxygen)) <= 2);
+	}
+	if (scenario.pressure) add("Total pressure", null, false);
+	if (scenario.airflow) {
+		const value = trial.air_velocity_cm_s;
+		add("Airflow (±2 cm/s)", value === null ? null : value + " cm/s", value !== null && Math.abs(value - Number(scenario.airflow)) <= 2);
+	}
+	if (scenario.material.trim()) add("Material / fuel", trial.material_original ?? trial.material_normalized, materialMatches(trial, scenario.material));
+	const matches = criteria.filter((criterion) => criterion.status === "match").length;
+	return {
+		trial,
+		criteria,
+		matches,
+		score: criteria.length ? Math.round(matches / criteria.length * 100) : 0
+	};
+}
+function rankStudies(trials, scenario) {
+	const groups = /* @__PURE__ */ new Map();
+	for (const trial of trials) {
+		const results = groups.get(trial.investigation_id) ?? [];
+		results.push(rankTrial(trial, scenario));
+		groups.set(trial.investigation_id, results);
+	}
+	return [...groups].map(([id, results]) => {
+		const quantitative = ({ trial }) => trial.has_series || trial.has_conditions;
+		const best = results.sort((a, b) => b.matches - a.matches || Number(quantitative(b)) - Number(quantitative(a)) || a.trial.experiment_id.localeCompare(b.trial.experiment_id, "en"))[0];
+		return {
+			id,
+			best,
+			study: best.trial.study_name,
+			score: best.score,
+			matching: results.filter((result) => result.matches > 0).length,
+			fullMatches: results.filter((result) => result.matches > 0 && result.matches === result.criteria.length).length,
+			quantitative: results.filter(quantitative).length
+		};
+	}).sort((a, b) => b.score - a.score || a.study.localeCompare(b.study, "en") || a.id.localeCompare(b.id, "en"));
+}
 // ../../supabase/functions/_shared/scenarios.ts
 var scenarios = {
 	spacecraft: {
@@ -46,6 +177,38 @@ var scenarios = {
 		objective: "extinction"
 	}
 };
+function scenarioError(scenario) {
+	if (![
+		"",
+		"microgravity",
+		"lunar",
+		"martian",
+		"earth"
+	].includes(scenario.gravity)) return "Select a documented gravity context.";
+	if (scenario.objective !== "" && !Object.hasOwn(objectives, scenario.objective)) return "Select a documented research objective.";
+	if (scenario.material.length > 120) return "Material must contain at most 120 characters.";
+	for (const [field, label, maximum] of [
+		[
+			"oxygen",
+			"Ambient oxygen",
+			100
+		],
+		[
+			"pressure",
+			"Total pressure",
+			Infinity
+		],
+		[
+			"airflow",
+			"Airflow",
+			Infinity
+		]
+	]) {
+		const value = scenario[field];
+		if (value !== "" && (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()) || !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > maximum)) return label + " must be a finite, nonnegative number" + (maximum === 100 ? " up to 100%." : ".");
+	}
+	return "";
+}
 // ../../supabase/functions/_shared/nasaResearch.ts
 var psi = (id) => `https://psi.nasa.gov/physci/repo/data/investigations/PSI-${id}`;
 var nasaResearch = [
@@ -205,137 +368,6 @@ var notebookSources = [
 var observation = "Both tests burned SIBAL fabric with the flame moving in the direction of the airflow. NASA reports faster spread in the 25 cm/s SAFFIRE-III test than in the 20 cm/s SAFFIRE-I test.";
 var clockNote = "NASA spaced the flame images 40 seconds apart. The gas charts start at the first calibrated reading for each trial. Alignment between the images and gas readings has not been verified.";
 var airflowNote = "The integrated trial record lists 30 cm/s for SAFFIRE-III. The published figure and Table 2 give 25 cm/s for this concurrent-flow test, which is the value used in this case.";
-// ../../supabase/functions/_shared/scientificEvidence.ts
-var objectives = {
-	spread: "Flame growth and spread",
-	ignition: "Ignition",
-	extinction: "Extinction and suppression",
-	materials: "Material flammability",
-	soot: "Soot formation"
-};
-var saffireReference = "https://ntrs.nasa.gov/citations/20170000230";
-var saffireHardware = "SAFFIRE enclosure on an uncrewed Cygnus cargo vehicle";
-var bassHardware = "Small test section in the ISS Microgravity Science Glovebox";
-var researchContext = {
-	"PSI-98": {
-		name: "SAFFIRE-I",
-		topics: ["spread", "materials"],
-		hardware: saffireHardware,
-		objective: "Study the growth of a large fire and examine how material flammability in microgravity relates to ground screening.",
-		reference: "https://psi.nasa.gov/physci/repo/data/investigations/PSI-98"
-	},
-	"PSI-99": {
-		name: "SAFFIRE-II",
-		topics: ["spread", "materials"],
-		hardware: saffireHardware,
-		objective: "Examine flame spread on multiple spacecraft-material samples in microgravity.",
-		reference: saffireReference
-	},
-	"PSI-100": {
-		name: "SAFFIRE-III",
-		topics: ["spread", "materials"],
-		hardware: saffireHardware,
-		objective: "Study flame growth and spread using a large solid sample in microgravity.",
-		reference: saffireReference
-	},
-	"PSI-26": {
-		name: "BASS",
-		topics: [
-			"spread",
-			"extinction",
-			"materials"
-		],
-		hardware: bassHardware,
-		objective: "Examine the burning and extinction behavior of different solid fuels in microgravity.",
-		reference: "https://www.nasa.gov/wp-content/uploads/2025/07/burning-and-suppression-of-solids-bass.pdf"
-	},
-	"PSI-25": {
-		name: "BASS-II",
-		topics: [
-			"spread",
-			"ignition",
-			"extinction",
-			"materials"
-		],
-		hardware: bassHardware,
-		objective: "Study ignition, flame growth, spread and extinction of solid fuels in low-velocity forced flow.",
-		reference: "https://psi.nasa.gov/physci/repo/data/investigations/PSI-25"
-	}
-};
-function materialMatches(trial, term) {
-	return [trial.material_original, trial.material_normalized].some((value) => value?.toLowerCase().includes(term.trim().toLowerCase()));
-}
-function hasSensor(trial, sensor) {
-	return trial.series_channels.some((channel) => channel === sensor) || trial.investigation_id === "PSI-25" && trial.has_conditions && (sensor === "o2" || sensor === "co2" || sensor === "co" && trial.has_co);
-}
-function matchesResult(trial, result) {
-	if (result === "series") return trial.has_series;
-	if (result === "conditions") return trial.has_conditions;
-	if (result === "catalog") return !trial.has_series && !trial.has_conditions;
-	return true;
-}
-function trialPath(trial) {
-	return "/discover?" + new URLSearchParams({
-		investigation_id: trial.investigation_id,
-		experiment_id: trial.experiment_id
-	});
-}
-var rankingMethod = {
-	rationale: "Every selected criterion has equal weight. This provides an explicit, reproducible baseline because CombusLab has no validated scenario-specific priorities for weighting these criteria.",
-	formula: "Relevance (%) = 100 × matching criteria / selected criteria, including unavailable criteria.",
-	limits: "Scores describe scenario relevance. Integrated flight investigations use microgravity, which differs from lunar and Martian partial gravity. Total pressure is currently unavailable in this catalog. Review the criterion breakdown before interpreting a score."
-};
-function rankTrial(trial, scenario) {
-	const context = researchContext[trial.investigation_id];
-	const criteria = [];
-	function add(label, evidence, matches) {
-		criteria.push({
-			label,
-			evidence: evidence ?? "Unavailable in integrated evidence",
-			status: evidence === null ? "missing" : matches ? "match" : "different"
-		});
-	}
-	if (scenario.objective) add("Research objective", context?.objective ?? null, context?.topics.includes(scenario.objective));
-	if (scenario.gravity) add("Gravity context", context ? "Flight investigation in microgravity" : null, scenario.gravity === "microgravity");
-	if (scenario.oxygen) {
-		const value = trial.oxygen_ambient_pct;
-		add("Ambient O₂ (±2 percentage points)", value === null ? null : (trial.oxygen_ambient_status === "approximate" ? "Approximately " : "") + value + " % ambient O₂", value !== null && Math.abs(value - Number(scenario.oxygen)) <= 2);
-	}
-	if (scenario.pressure) add("Total pressure", null, false);
-	if (scenario.airflow) {
-		const value = trial.air_velocity_cm_s;
-		add("Airflow (±2 cm/s)", value === null ? null : value + " cm/s", value !== null && Math.abs(value - Number(scenario.airflow)) <= 2);
-	}
-	if (scenario.material.trim()) add("Material / fuel", trial.material_original ?? trial.material_normalized, materialMatches(trial, scenario.material));
-	const matches = criteria.filter((criterion) => criterion.status === "match").length;
-	return {
-		trial,
-		criteria,
-		matches,
-		score: criteria.length ? Math.round(matches / criteria.length * 100) : 0
-	};
-}
-function rankStudies(trials, scenario) {
-	const groups = /* @__PURE__ */ new Map();
-	for (const trial of trials) {
-		const results = groups.get(trial.investigation_id) ?? [];
-		results.push(rankTrial(trial, scenario));
-		groups.set(trial.investigation_id, results);
-	}
-	return [...groups].map(([id, results]) => {
-		const quantitative = ({ trial }) => trial.has_series || trial.has_conditions;
-		const best = results.sort((a, b) => b.matches - a.matches || Number(quantitative(b)) - Number(quantitative(a)) || a.trial.experiment_id.localeCompare(b.trial.experiment_id, "en"))[0];
-		return {
-			id,
-			best,
-			study: best.trial.study_name,
-			score: best.score,
-			matching: results.filter((result) => result.matches > 0).length,
-			fullMatches: results.filter((result) => result.matches > 0 && result.matches === result.criteria.length).length,
-			quantitative: results.filter(quantitative).length
-		};
-	}).sort((a, b) => b.score - a.score || a.study.localeCompare(b.study, "en") || a.id.localeCompare(b.id, "en"));
-}
 // ../../supabase/functions/_shared/trialComparison.ts
 function textKey(value) {
 	return typeof value === "string" ? value.trim().toLowerCase() || null : value;
@@ -402,20 +434,23 @@ function hasChannelReadings(series, channel) {
 	return series.rows.some((row) => Number.isFinite(row[channel]));
 }
 function channelUnit(series, channel) {
-	return series.units.find((item) => item.channel === channel)?.unit;
+	const units = series.units.filter((item) => item.channel === channel);
+	return units.length === 1 && ["%", "ppm"].includes(units[0].unit) ? units[0].unit : void 0;
 }
 function overlayLimitation(a, b, channel) {
 	if (!hasChannelReadings(a, channel) || !hasChannelReadings(b, channel)) return "The selected channel has no readings for one or both trials in this window.";
 	const unit = channelUnit(a, channel);
 	if (!unit || unit !== channelUnit(b, channel)) return "The units are missing or differ for this channel.";
 	if (a.time_reference !== "first_calibrated_record" || b.time_reference !== a.time_reference || a.time_unit !== "s" || b.time_unit !== "s") return "The time references are incompatible.";
+	if ([a, b].some((series) => series.rows.some((row, index) => !Number.isFinite(row.time_s) || index > 0 && row.time_s <= series.rows[index - 1].time_s))) return "The time references are incompatible.";
 	if (a.truncated || b.truncated) return "Choose a smaller window to compare both series completely.";
 	return "";
 }
 // ../../supabase/functions/chart-assistant/evidence.ts
 var channels = ["o2", "co2"];
 function summarizeChart(series, channel) {
-	const availableChannels = channels.filter((name) => series.units.some((unit) => unit.channel === name && unit.unit) && series.rows.some((row) => Number.isFinite(row[name]) && Number.isFinite(row.time_s)));
+	if (!Array.isArray(series?.units) || !Array.isArray(series?.rows) || series.rows.length > 5e3 || series.time_reference !== "first_calibrated_record" || series.rows.some((row, index) => !Number.isFinite(row.time_s) || index > 0 && row.time_s <= series.rows[index - 1].time_s)) return null;
+	const availableChannels = channels.filter((name) => series.units.filter((unit) => unit.channel === name).length === 1 && series.units.some((unit) => unit.channel === name && ["%", "ppm"].includes(unit.unit)) && series.rows.some((row) => Number.isFinite(row[name]) && Number.isFinite(row.time_s)));
 	const unit = series.units.find((item) => item.channel === channel)?.unit;
 	if (!unit || !availableChannels.includes(channel) || series.truncated) return null;
 	const readings = series.rows.map((row) => ({
@@ -830,7 +865,24 @@ function parseChatRequest(value) {
 	const to = chart.to;
 	const kind = kinds.find((item) => item === chart.kind);
 	const validWindow = typeof from === "number" && typeof to === "number" && Number.isFinite(from) && Number.isFinite(to) && from >= 0 && to >= from && to - from <= 60;
+	if ((kind === "gas" || kind === "overlay") && (("from" in chart || "to" in chart) && !validWindow || "channel" in chart && chart.channel !== "o2" && chart.channel !== "co2")) return;
 	const scenario = record(raw.scenario);
+	const parsedScenario = Object.keys(scenario).length ? {
+		gravity: text(scenario.gravity, 50),
+		oxygen: text(scenario.oxygen, 20),
+		pressure: text(scenario.pressure, 20),
+		airflow: text(scenario.airflow, 20),
+		material: text(scenario.material, 100),
+		objective: Object.keys(objectives).find((key) => key === scenario.objective) ?? ""
+	} : void 0;
+	if (parsedScenario) {
+		if ([
+			"oxygen",
+			"pressure",
+			"airflow"
+		].some((field) => field in scenario && (typeof scenario[field] !== "string" || String(scenario[field]).length > 20 || scenario[field] !== "" && !String(scenario[field]).trim()))) return;
+		if (scenarioError(parsedScenario)) return;
+	}
 	const rawFilters = record(raw.activeFilters);
 	const activeFilters = Object.fromEntries(filters.flatMap((name) => {
 		const value = text(rawFilters[name], 120);
@@ -850,14 +902,7 @@ function parseChatRequest(value) {
 				from: validWindow ? from : void 0,
 				to: validWindow ? to : void 0
 			} : void 0,
-			scenario: Object.keys(scenario).length ? {
-				gravity: text(scenario.gravity, 50),
-				oxygen: text(scenario.oxygen, 20),
-				pressure: text(scenario.pressure, 20),
-				airflow: text(scenario.airflow, 20),
-				material: text(scenario.material, 100),
-				objective: Object.keys(objectives).find((key) => key === scenario.objective) ?? ""
-			} : void 0,
+			scenario: parsedScenario,
 			activeFilters
 		},
 		conversationHistory: Array.isArray(request.conversationHistory) ? request.conversationHistory.slice(-4).map((item) => {
@@ -867,6 +912,67 @@ function parseChatRequest(value) {
 				subjects: Array.isArray(turn.subjects) ? turn.subjects.slice(0, 3).flatMap((value) => matching(value, id) ?? []) : []
 			};
 		}) : []
+	};
+}
+// ../../supabase/functions/_shared/requestSecurity.ts
+function jsonRequestError(headers, allowedOrigins, sameOriginOnly = false) {
+	const origin = headers.get("origin");
+	if (origin !== null && !allowedOrigins.includes(origin)) return 403;
+	const site = headers.get("sec-fetch-site");
+	if (sameOriginOnly && site && !["same-origin", "none"].includes(site)) return 403;
+	if (!origin && site && !["same-origin", "none"].includes(site)) return 403;
+	if (headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return 415;
+	const length = headers.get("content-length");
+	if (length && (!/^\d+$/.test(length) || Number(length) > 8192)) return 413;
+	return null;
+}
+async function readJsonBody(body, timeout = 5e3) {
+	if (!body) throw Object.assign(/* @__PURE__ */ new Error("Missing JSON"), { status: 400 });
+	const reader = body.getReader();
+	let expired = false;
+	const timer = setTimeout(() => {
+		expired = true;
+		reader.cancel().catch(() => {});
+	}, timeout);
+	try {
+		let bytes = 0;
+		let text = "";
+		const decoder = new TextDecoder();
+		while (true) {
+			const { done, value } = await reader.read();
+			if (expired) throw Object.assign(/* @__PURE__ */ new Error("Body deadline exceeded"), { status: 408 });
+			if (done) break;
+			bytes += value.byteLength;
+			if (bytes > 8192) {
+				await reader.cancel();
+				throw Object.assign(/* @__PURE__ */ new Error("Request too large"), { status: 413 });
+			}
+			text += decoder.decode(value, { stream: true });
+		}
+		return JSON.parse(text + decoder.decode());
+	} finally {
+		clearTimeout(timer);
+		reader.releaseLock();
+	}
+}
+function createAdmission(limit = 60, concurrent = 8, clock = () => Date.now()) {
+	let tokens = limit;
+	let updated = clock();
+	let active = 0;
+	return () => {
+		const now = clock();
+		tokens = Math.min(limit, tokens + Math.max(0, now - updated) * limit / 6e4);
+		updated = now;
+		if (tokens < 1 || active >= concurrent) return null;
+		tokens--;
+		active++;
+		let released = false;
+		return () => {
+			if (!released) {
+				active--;
+				released = true;
+			}
+		};
 	};
 }
 // ../../supabase/functions/chart-assistant/chat.ts
@@ -919,4 +1025,4 @@ async function answerChat(input, get, select) {
 		return emptyReply("ERROR");
 	}
 }
-export { answerChat, emptyReply, parseChatRequest, validateSelection };
+export { answerChat, createAdmission, emptyReply, jsonRequestError, parseChatRequest, readJsonBody, validateSelection };

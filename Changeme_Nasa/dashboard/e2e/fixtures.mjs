@@ -63,6 +63,7 @@ export async function installEvidence(page) {
           lower_bound: null, upper_bound: null, status: 'reported', source_column: 'oxygen' }] : [] } })
     }
     if (url.pathname === '/api/series') return route.fulfill({ json: measurementSeries(url) })
+    if (url.pathname === '/api/export') return route.continue()
     return route.fulfill({ status: 404, json: { error: 'Unexpected test request' } })
   })
 }

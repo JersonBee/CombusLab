@@ -13,6 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  data-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m quality.check_fast
+      - run: python -m src.prepare_acme_cld --check
+      - run: python -m compileall -q src quality
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -27,6 +40,8 @@ jobs:
             Changeme_Nasa/dashboard/package-lock.json
       - run: npm ci --prefix Changeme_Nasa
       - run: npm ci --prefix Changeme_Nasa/dashboard
+      - run: npm audit --omit=dev --audit-level=low --prefix Changeme_Nasa
+      - run: npm audit --omit=dev --audit-level=low --prefix Changeme_Nasa/dashboard
       - run: npx playwright install --with-deps chromium
         working-directory: Changeme_Nasa/dashboard
       - run: npm run test:quality

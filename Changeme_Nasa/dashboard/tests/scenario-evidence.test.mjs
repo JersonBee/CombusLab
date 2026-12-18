@@ -72,6 +72,9 @@ describe('trial comparisons', () => {
   it.each([
     [{ rows: [{ time_s: 0, o2: null, co2: null }] }, /no readings/],
     [{ units: [{ channel: 'o2', unit: 'ppm' }] }, /units/],
+    [{ units: [{ channel: 'o2', unit: '%' }, { channel: 'o2', unit: 'ppm' }] }, /units/],
+    [{ units: [{ channel: 'o2', unit: 'unknown' }] }, /units/],
+    [{ rows: [{ time_s: 2, o2: 1 }, { time_s: 1, o2: 2 }] }, /time references/],
     [{ time_reference: 'ignition' }, /time references/],
     [{ truncated: true }, /smaller window/],
   ])('blocks invalid overlays with a specific explanation', (override, reason) => {

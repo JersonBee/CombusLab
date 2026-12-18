@@ -1,7 +1,7 @@
 import { rankingMethod } from '../scientificEvidence'
 
 export function RankingMethod() {
-  return <details className="svg-subpanel space-y-3 p-4">
+  return <><p role="note" className="text-sm text-muted">Relevance measures documented matches to your applied criteria. It is not a safety rating or a probability of fire. Missing evidence does not mean a mismatch was measured.</p><details className="svg-subpanel space-y-3 p-4">
     <summary className="cursor-pointer font-semibold">How relevance is calculated</summary>
     <p>{rankingMethod.rationale}</p>
     <p>{rankingMethod.formula} For example, 2 matches across 4 selected criteria give 50% relevance.</p>
@@ -12,5 +12,5 @@ export function RankingMethod() {
     <p>{rankingMethod.limits}</p>
     <p>Each investigation is represented by its highest-scoring trial. Tied trials favor quantitative coverage, then trial ID.
       Investigations with equal scores are ordered by study name and investigation ID.</p>
-  </details>
+  </details></>
 }

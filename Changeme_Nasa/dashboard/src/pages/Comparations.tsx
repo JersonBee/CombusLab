@@ -1,3 +1,4 @@
+import { EvidenceLegend } from '../components/EvidenceLegend'
 import { useAssistantContext } from '../assistantContext'
 import { useAppliedFilters } from '../appliedFilters'
 import { PendingChanges } from '../components/AppliedParameters'
@@ -96,6 +97,7 @@ function TrialCard({ trial, detail }: { trial: Trial; detail: ReturnType<typeof 
           {record.conditions.length > 0 && (
             <>
               <h4>Experimental conditions</h4>
+              <EvidenceLegend />
               <dl className="space-y-2">
                 {record.conditions.map((condition, index) => (
                   <div key={index}>
@@ -155,6 +157,7 @@ function SeriesComparison({ left, right }: { left: Trial; right: Trial }) {
       </form>
       <PendingChanges pending={pending} />
       <p className="text-sm">Applied chart · {selection.channel.toUpperCase()} · {selection.from_s}–{selection.to_s} s</p>
+      {selection === initialSelection && <p role="alert">Invalid chart parameters in the URL. Showing the default O₂ window of 0–60 s; correct the fields and apply, or reset the chart.</p>}
       {invalidWindow && <p role="alert">Use an ascending time window of up to 60 seconds.</p>}
       <p>Windows cover up to 60 seconds. Time zero is the first calibrated record of each trial. Review material, geometry and airflow before interpreting differences.</p>
       {pairs.map(({ trial, result }) => !result.data && <RequestStatus key={trial.experiment_id} {...result} />)}

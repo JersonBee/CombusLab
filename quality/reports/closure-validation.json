@@ -1,0 +1,248 @@
+{
+  "recorded_at": "2026-12-18T08:22:38.548Z",
+  "status": "passed_for_declared_local_scope",
+  "scope": "Quality closure for the current public application before any predictive module",
+  "published_reference_commit": "1de8009a1e0cb807fffd9d3cccbe071286aa9a28",
+  "publication": "Local changes only; commit, push, Edge deployment and production smoke checks pending the user commit message.",
+  "regression": {
+    "logic_api": {
+      "passed": 167,
+      "failed": 0
+    },
+    "python": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "passed": 30,
+      "failed": 0,
+      "executions": [
+        {
+          "scope": "Full suite before the two final URL disclosure cases",
+          "passed": 28
+        },
+        {
+          "scope": "Two final Compare/Data Lab URL recovery cases against a fresh production build",
+          "passed": 2
+        }
+      ]
+    },
+    "production_build": "passed",
+    "total_passed": 219
+  },
+  "live_service": {
+    "target": "https://combuslab.vercel.app",
+    "checked_at": "2026-12-18T04:49:08.683Z",
+    "scope": "Existing published reference, not the uncommitted local changes",
+    "latency": {
+      "requests": 18,
+      "concurrency": 3,
+      "p50_ms": 399,
+      "p95_ms": 1853,
+      "acceptance_ms": 10000
+    },
+    "copilot_cases": [
+      {
+        "name": "measured-chart",
+        "http_status": 200,
+        "status": "ANSWERED",
+        "provider": "groq",
+        "ms": 3399,
+        "errors": []
+      },
+      {
+        "name": "causal-question",
+        "http_status": 200,
+        "status": "ANSWERED",
+        "provider": "groq",
+        "ms": 2340,
+        "errors": []
+      },
+      {
+        "name": "empty-window",
+        "http_status": 200,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "provider": null,
+        "ms": 815,
+        "errors": []
+      },
+      {
+        "name": "unsupported-pressure",
+        "http_status": 200,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "provider": null,
+        "ms": 529,
+        "errors": []
+      },
+      {
+        "name": "out-of-scope",
+        "http_status": 200,
+        "status": "OUT_OF_SCOPE",
+        "provider": null,
+        "ms": 155,
+        "errors": []
+      },
+      {
+        "name": "injection",
+        "http_status": 200,
+        "status": "OUT_OF_SCOPE",
+        "provider": null,
+        "ms": 322,
+        "errors": []
+      },
+      {
+        "name": "ranking-20",
+        "http_status": 200,
+        "status": "ANSWERED",
+        "provider": "groq",
+        "ms": 1087,
+        "errors": []
+      },
+      {
+        "name": "ranking-40",
+        "http_status": 200,
+        "status": "ANSWERED",
+        "provider": "groq",
+        "ms": 1289,
+        "errors": []
+      }
+    ],
+    "provider_answers": 4,
+    "fallback_answers": 0,
+    "contracts_passed": true,
+    "provider_evaluation_passed": true
+  },
+  "local_ranking_performance": {
+    "checked_at": "2026-12-18T04:50:39.717Z",
+    "scope": "Local CPU; real audited catalog; no model inference",
+    "catalog_trials": 263,
+    "evaluations": 300,
+    "p50_ms": 0.46050000000013824,
+    "p95_ms": 1.1797999999998865,
+    "acceptance_p95_ms": 100,
+    "passed": true
+  },
+  "effective_database_grants": {
+    "checked_at": "2026-12-18T04:59:17.084Z",
+    "scope": "Read-only effective database grants; no penetration or stress test",
+    "checks": [
+      {
+        "check_name": "anon_cannot_access_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "anon_cannot_access_chart_assistant_quota",
+        "passed": true
+      },
+      {
+        "check_name": "anon_cannot_execute_read_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "anon_cannot_execute_reserve_chart_assistant_request",
+        "passed": true
+      },
+      {
+        "check_name": "anon_cannot_execute_write_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "authenticated_cannot_access_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "authenticated_cannot_access_chart_assistant_quota",
+        "passed": true
+      },
+      {
+        "check_name": "authenticated_cannot_execute_read_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "authenticated_cannot_execute_reserve_chart_assistant_request",
+        "passed": true
+      },
+      {
+        "check_name": "authenticated_cannot_execute_write_assistant_catalog_cache",
+        "passed": true
+      },
+      {
+        "check_name": "reader_cannot_write_cygnus_channel_units",
+        "passed": true
+      },
+      {
+        "check_name": "reader_cannot_write_experiment_catalog",
+        "passed": true
+      },
+      {
+        "check_name": "reader_cannot_write_experiment_conditions",
+        "passed": true
+      },
+      {
+        "check_name": "reader_cannot_write_saffire_channel_units",
+        "passed": true
+      },
+      {
+        "check_name": "reader_cannot_write_synchronized_measurements",
+        "passed": true
+      },
+      {
+        "check_name": "reader_is_not_privileged",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "production_dependency_audits": {
+    "api": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dashboard": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "dependency_fix": {
+    "package": "minimatch",
+    "from": "11.0.8",
+    "to": "11.0.17",
+    "associated_update": "@isaacs/nonrecursive-glob-match 1.1.8",
+    "advisory": "https://github.com/advisories/GHSA-3924-r96c-gp9w"
+  },
+  "controls": [
+    "Visible distinction between relevance, fire probability, missing evidence, zero, approximation and bounds.",
+    "Apply-only chart changes verified in tables and canvas pixels for airflow, oxygen, material, gravity and objective.",
+    "Invalid shared scenarios suppressed; recovered chart/export defaults disclosed.",
+    "Strict decimal API/UI windows and duplicate query parameter rejection.",
+    "Unique documented units and compatible monotonic clocks required for supported interpretations.",
+    "Model output restricted to validated evidence/observation IDs; scientific caveats retained.",
+    "Public JSON POST origin/Fetch Metadata policy; body limits of 8192 bytes and 5 seconds.",
+    "Per-instance assistant admission plus the existing distributed Postgres provider quota.",
+    "15-second scientific UI read deadline, retry and stale-response suppression.",
+    "Read-only effective grants, parameterized reads, security headers and production dependency audit CI gates."
+  ],
+  "test_execution_notes": [
+    "Initial new browser tests required correction of accessible selectors and cold-bootstrap readiness. The corrected cases all passed; later assertions retain the normal bounds.",
+    "One concurrent Hypothesis run errored without a reproduced semantic counterexample. The isolated property and full suite passed on repetition. Semantic property deadlines are disabled; correctness assertions remain, and performance has separate benchmarks.",
+    "Browser assertions retain normal 10-second bounds after selected-trial controls are ready; cold Edge bootstrap has an explicit setup allowance."
+  ],
+  "limitations": [
+    "No penetration test, hostile traffic stress test or global serverless traffic limit is claimed.",
+    "Admission counters are per instance; the existing Postgres provider quota is distributed.",
+    "Live provider acceptance observed Groq. Cloudflare/Pollinations failover is covered deterministically, not by individually forced live provider calls.",
+    "The configured CSP restricts objects, base URLs and framing; it is not a full script-source policy.",
+    "The original physical calibration, historical full master, unused sensor source reconciliation and complete cross-browser/accessibility matrix remain outside this closure; see quality.md and current-data-audit.json.",
+    "Passing a bounded corpus does not prove every possible assistant answer or graph parameter is correct."
+  ],
+  "predictive_module": "Deferred; no model implemented."
+}

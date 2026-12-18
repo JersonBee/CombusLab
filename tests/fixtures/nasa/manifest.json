@@ -1,0 +1,72 @@
+[
+  {
+    "investigation_id": "PSI-98",
+    "landing_url": "https://psi.nasa.gov/physci/repo/data/investigations/PSI-98",
+    "metadata_url": "https://psi.nasa.gov/geode-py/ws/repo/investigations/PSI-98",
+    "file_name": "PSI-98_Experimental table_SAFFIRE-1.csv",
+    "file_version": 1,
+    "repository_version": 4,
+    "doi": "10.60555/0t15-1z43",
+    "local_file": "data/raw/PSI-98.csv",
+    "sha256": "c01f29c62455f0a3b512290ab85e5687ecded326733189f002f580368402308d",
+    "bytes": 469,
+    "metadata_field": "/experimentalTable/0",
+    "download_endpoint": "https://psi.nasa.gov/geode-py/ws/studies/PSI-98/download?file=PSI-98_Experimental+table_SAFFIRE-1.csv&version=1&redirect=false"
+  },
+  {
+    "investigation_id": "PSI-99",
+    "landing_url": "https://psi.nasa.gov/physci/repo/data/investigations/PSI-99",
+    "metadata_url": "https://psi.nasa.gov/geode-py/ws/repo/investigations/PSI-99",
+    "file_name": "PSI-99_Experimental table_SAFFIRE-2.csv",
+    "file_version": 1,
+    "repository_version": 5,
+    "doi": "10.60555/2chp-m469",
+    "local_file": "data/raw/PSI-99.csv",
+    "sha256": "3c24390b9ef86f3d1ebaab911a1a3cc95a8759aebf42062371370e6d4b31b8ac",
+    "bytes": 1973,
+    "metadata_field": "/experimentalTable/0",
+    "download_endpoint": "https://psi.nasa.gov/geode-py/ws/studies/PSI-99/download?file=PSI-99_Experimental+table_SAFFIRE-2.csv&version=1&redirect=false"
+  },
+  {
+    "investigation_id": "PSI-100",
+    "landing_url": "https://psi.nasa.gov/physci/repo/data/investigations/PSI-100",
+    "metadata_url": "https://psi.nasa.gov/geode-py/ws/repo/investigations/PSI-100",
+    "file_name": "PSI-100_Experimental table_SAFFIRE-3.csv",
+    "file_version": 1,
+    "repository_version": 4,
+    "doi": "10.60555/040q-4h36",
+    "local_file": "data/raw/PSI-100.csv",
+    "sha256": "4d3c717ec20dd0247db670b2784a9fd7d746788bc54a936f80693e48eb8cd117",
+    "bytes": 239,
+    "metadata_field": "/experimentalTable/0",
+    "download_endpoint": "https://psi.nasa.gov/geode-py/ws/studies/PSI-100/download?file=PSI-100_Experimental+table_SAFFIRE-3.csv&version=1&redirect=false"
+  },
+  {
+    "investigation_id": "PSI-26",
+    "landing_url": "https://psi.nasa.gov/physci/repo/data/investigations/PSI-26",
+    "metadata_url": "https://psi.nasa.gov/geode-py/ws/repo/investigations/PSI-26",
+    "file_name": "PSI-26_Experimental table_BASS.csv",
+    "file_version": 1,
+    "repository_version": 4,
+    "doi": "10.60555/58h4-dy80",
+    "local_file": "data/raw/PSI-26.csv",
+    "sha256": "ccfc3c54d948b64a1c5d2596a63c7c8019e51df0c91a1d62f039f48fa28c300f",
+    "bytes": 4726,
+    "metadata_field": "/experimentalTable/0",
+    "download_endpoint": "https://psi.nasa.gov/geode-py/ws/studies/PSI-26/download?file=PSI-26_Experimental+table_BASS.csv&version=1&redirect=false"
+  },
+  {
+    "investigation_id": "PSI-25",
+    "landing_url": "https://psi.nasa.gov/physci/repo/data/investigations/PSI-25",
+    "metadata_url": "https://psi.nasa.gov/geode-py/ws/repo/investigations/PSI-25",
+    "file_name": "PSI-25_Experimental table_BASS-II.csv",
+    "file_version": 1,
+    "repository_version": 4,
+    "doi": "10.60555/4qc4-de67",
+    "local_file": "data/raw/PSI-25.csv",
+    "sha256": "71e792bf6b5fb5ea620c5dd70fbbac05515992e12aefcf5dff47312caa48c042",
+    "bytes": 16590,
+    "metadata_field": "/experimentalTable/0",
+    "download_endpoint": "https://psi.nasa.gov/geode-py/ws/studies/PSI-25/download?file=PSI-25_Experimental+table_BASS-II.csv&version=1&redirect=false"
+  }
+]

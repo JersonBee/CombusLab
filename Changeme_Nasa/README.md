@@ -64,6 +64,8 @@ The scientific copilot keeps recent subject context in the browser. The service-
 
 ## Testing and error monitoring
 
+See the [quality guide](docs/quality.md) for the coverage inventory, dataset contracts, Python checks and full original-source audit. Its fast source checks run separately from the dashboard command below.
+
 Run the full local quality gate from the repository root:
 
 ```sh

@@ -14,8 +14,11 @@ const scorePlot = page => page.getByRole('img', { name: 'Best trial relevance (%
 const scoreTable = page => page.getByRole('table', { name: 'Best trial relevance (%) by investigation', includeHidden: true })
 
 test('ranking applies metrics together, including presets, and chart pixels follow the calculation', async ({ page }) => {
+  // The first cold Edge launch and canvas capture need more headroom on the review laptop.
+  // Individual assertions keep the normal 10-second bound.
+  test.setTimeout(180_000)
   await page.goto('/ranking', { waitUntil: 'domcontentloaded' })
-  await page.getByText('View chart data', { exact: true }).first().click()
+  await page.getByText('View chart data', { exact: true }).first().press('Enter')
   await expect(scoreTable(page).getByRole('row', { name: /SAFFIRE-I 100/, includeHidden: true })).toHaveCount(1)
   const before = await scorePlot(page).evaluate(canvas => canvas.toDataURL())
   await scenario(page).getByLabel('Airflow (cm/s)', { exact: true }).fill('40')

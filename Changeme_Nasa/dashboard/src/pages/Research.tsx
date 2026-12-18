@@ -1,3 +1,4 @@
+import { EvidenceLegend } from '../components/EvidenceLegend'
 import { useAssistantContext } from '../assistantContext'
 import { useEffect, useRef } from 'react'
 import { useAppliedFilters } from '../appliedFilters'
@@ -67,6 +68,7 @@ function TrialDetail({ id }: { id: string }) {
       <p>Synchronized rows · SAFFIRE: {Number(experiment.saffire_filas).toLocaleString('en-US')} · Cygnus: {Number(experiment.cygnus_filas).toLocaleString('en-US')}</p>
       {conditions.length > 0 && (
         <div className="overflow-x-auto">
+          <EvidenceLegend />
           <table className="w-full text-left">
             <caption>Experimental conditions</caption>
             <thead><tr>{['Condition', 'Value', 'Bounds', 'Unit', 'Status', 'Qualifier', 'Method', 'Source field'].map((label) => <th className="p-2" scope="col" key={label}>{label}</th>)}</tr></thead>

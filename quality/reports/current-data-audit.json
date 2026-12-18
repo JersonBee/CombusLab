@@ -1,0 +1,384 @@
+{
+  "release": "synchronized v2 with metadata CSV versions pinned in tests/fixtures/nasa/manifest.json",
+  "audited_at": "2026-12-18T04:24:17.344Z",
+  "status": "passed_for_declared_scope",
+  "published_reference_commit": "1de8009a1e0cb807fffd9d3cccbe071286aa9a28",
+  "database_checks": [
+    {
+      "name": "calibrated_row_count",
+      "passed": true,
+      "observed": "225300"
+    },
+    {
+      "name": "catalog_count",
+      "passed": true,
+      "observed": "263"
+    },
+    {
+      "name": "catalog_sources",
+      "passed": true,
+      "observed": "PSI landing URL, DOI and version"
+    },
+    {
+      "name": "condition_count",
+      "passed": true,
+      "observed": "735"
+    },
+    {
+      "name": "condition_semantics",
+      "passed": true,
+      "observed": "documented BASS-II numeric readings and bounds"
+    },
+    {
+      "name": "epoch_relative_clock_agreement",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "name": "exact_clock_matches",
+      "passed": true,
+      "observed": "22"
+    },
+    {
+      "name": "gas_units",
+      "passed": true,
+      "observed": "26"
+    },
+    {
+      "name": "masked_negative_fan_speed",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "name": "measurement_count",
+      "passed": true,
+      "observed": "226124"
+    },
+    {
+      "name": "measurement_provenance",
+      "passed": true,
+      "observed": "file and source row"
+    },
+    {
+      "name": "no_orphan_conditions",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "name": "no_orphan_measurements",
+      "passed": true,
+      "observed": "0"
+    },
+    {
+      "name": "series_trial_count",
+      "passed": true,
+      "observed": "13"
+    },
+    {
+      "name": "telemetry_anchor_policy",
+      "passed": true,
+      "observed": "0-2000 ms anchor span, 0-3 ms validation residual"
+    },
+    {
+      "name": "telemetry_row_count",
+      "passed": true,
+      "observed": "846"
+    },
+    {
+      "name": "unique_epoch_keys",
+      "passed": true,
+      "observed": "226124"
+    },
+    {
+      "name": "unique_relative_times",
+      "passed": true,
+      "observed": "226124"
+    },
+    {
+      "name": "valid_monotonic_time",
+      "passed": true,
+      "observed": "0"
+    }
+  ],
+  "measurement_snapshot_sha256": "f1143b338ff3db1d7c4d3387513d20e4cacc127580a7a90501ef592b5a7f3a9b",
+  "original_source_reconciliation": {
+    "status": "passed",
+    "scope": "all 225300 calibrated O2/CO2 rows, original epochs, relative clocks, units and null positions",
+    "files": [
+      {
+        "file_id": "683f4a53746db1c87dcebeb9",
+        "experiment_id": "PSI-98:S1:r2",
+        "investigation_id": "PSI-98",
+        "sha256": "8250e4585859c057e5d1b374546d63e40eda02b8c43ebb5356b6ecb4e2981a1d",
+        "telemetry_rows": 0,
+        "rows": 20000,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "683f4a53746db1c87dcebebc",
+        "experiment_id": "PSI-98:S2:r3",
+        "investigation_id": "PSI-98",
+        "sha256": "d112e6eeec04baa80e330fb2942f20741479d9934a7e15cfe8c962d3407a0efa",
+        "telemetry_rows": 0,
+        "rows": 20000,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdca4a0e24d624cebcfd",
+        "experiment_id": "PSI-99:2-1:r2",
+        "investigation_id": "PSI-99",
+        "sha256": "ade2fd82e01b22ed5ba2ce1676c2a595f4cfed3072e9e02fa8cca72a1631ae64",
+        "telemetry_rows": 0,
+        "rows": 13182,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcb4a0e24d624cebd00",
+        "experiment_id": "PSI-99:2-2:r3",
+        "investigation_id": "PSI-99",
+        "sha256": "9bb089d53193b11b5f6f947a8a1192c7d00e6bf239a83a27b60587b385fc21f0",
+        "telemetry_rows": 0,
+        "rows": 16818,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcb4a0e24d624cebd02",
+        "experiment_id": "PSI-99:2-3:r4",
+        "investigation_id": "PSI-99",
+        "sha256": "198de612171e4f2364854eecf80db12aa763af0c9304c0863f095e11d58a18dc",
+        "telemetry_rows": 0,
+        "rows": 16818,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcb4a0e24d624cebd05",
+        "experiment_id": "PSI-99:2-4:r5",
+        "investigation_id": "PSI-99",
+        "sha256": "1ae432618c1ee21933ab5ad3c33f8f44bdb64d2c3e7dca88c6a475f015ca5b00",
+        "telemetry_rows": 0,
+        "rows": 16818,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcb4a0e24d624cebd07",
+        "experiment_id": "PSI-99:2-5:r6",
+        "investigation_id": "PSI-99",
+        "sha256": "e974b4ea303ee6a1b9e5c3c1fa569512a0770c342407d25a7354e0b25ba3cd61",
+        "telemetry_rows": 0,
+        "rows": 11363,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcc4a0e24d624cebd09",
+        "experiment_id": "PSI-99:2-6:r7",
+        "investigation_id": "PSI-99",
+        "sha256": "c232e7bfd6832dcd0abde9e38e7956b3006fae5e9aa206e5a2248df3733907ee",
+        "telemetry_rows": 0,
+        "rows": 11363,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcc4a0e24d624cebd0b",
+        "experiment_id": "PSI-99:2-7:r8",
+        "investigation_id": "PSI-99",
+        "sha256": "173bdbd12e7fd366635726f4765b40e39c0b70608829adb0802aa6c964ba8668",
+        "telemetry_rows": 0,
+        "rows": 20454,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcc4a0e24d624cebd0d",
+        "experiment_id": "PSI-99:2-8:r9",
+        "investigation_id": "PSI-99",
+        "sha256": "fc0938ec7b43cf06e74d040d1356e8a9cf6628d8282345097edf7c842058bb7a",
+        "telemetry_rows": 0,
+        "rows": 21818,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6840cdcc4a0e24d624cebd0f",
+        "experiment_id": "PSI-99:2-9:r10",
+        "investigation_id": "PSI-99",
+        "sha256": "19936290ef9e5d4278d6055c2efe8262863eaf99d8755adc0b5f8626ee24de16",
+        "telemetry_rows": 0,
+        "rows": 30909,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6841ac3f8970fb41b9cebb7b",
+        "experiment_id": "PSI-100:S1:r2",
+        "investigation_id": "PSI-100",
+        "sha256": "5b5dae8a79c80b1fd77de7c3b198ea726ec087e1d9bd91d0f7ea3cc2d4595b9e",
+        "telemetry_rows": 687,
+        "rows": 20909,
+        "maximum_gas_error": 3.552713678800501e-15
+      },
+      {
+        "file_id": "6841ac3f8970fb41b9cebb7d",
+        "experiment_id": "PSI-100:S2:r3",
+        "investigation_id": "PSI-100",
+        "sha256": "edd23a42fd5009f20df09811fc1e1644a4172cdfa39cb1a6a1a23ef040b5a0ee",
+        "telemetry_rows": 159,
+        "rows": 4848,
+        "maximum_gas_error": 3.552713678800501e-15
+      }
+    ],
+    "limitations": [
+      "Physical sensor calibration and response delays are not independently revalidated.",
+      "Other sensor channels and original telemetry values require their own source comparison; SQL invariants cover their published clocks and policy."
+    ]
+  },
+  "catalog_and_conditions_reconciliation": {
+    "status": "passed",
+    "catalog_rows": 263,
+    "catalog_fields_compared": [
+      "air_velocity_cm_s",
+      "air_velocity_qualifier",
+      "air_velocity_status",
+      "as_run_test_id",
+      "burn_duration_qualifier",
+      "burn_duration_s",
+      "burn_duration_status",
+      "carbon_dioxide_final_pct",
+      "carbon_dioxide_final_qualifier",
+      "carbon_dioxide_final_status",
+      "carbon_dioxide_initial_pct",
+      "carbon_dioxide_initial_qualifier",
+      "carbon_dioxide_initial_status",
+      "carbon_monoxide_final_ppm",
+      "carbon_monoxide_final_qualifier",
+      "carbon_monoxide_final_status",
+      "carbon_monoxide_initial_ppm",
+      "carbon_monoxide_initial_qualifier",
+      "carbon_monoxide_initial_status",
+      "contains_stage_sequence",
+      "experiment_id",
+      "flow_direction",
+      "gmt_raw",
+      "igniter_on_time_qualifier",
+      "igniter_on_time_s",
+      "igniter_on_time_status",
+      "ignition_power_qualifier",
+      "ignition_power_status",
+      "ignition_power_w",
+      "investigation_id",
+      "length_mm",
+      "length_qualifier",
+      "length_status",
+      "length_unknown_unit",
+      "material_grade_text",
+      "material_normalized",
+      "material_original",
+      "normal_g_burn_length_mm",
+      "normal_g_burn_length_qualifier",
+      "normal_g_burn_length_status",
+      "normal_g_burn_length_unknown_unit",
+      "normal_g_spread_rate_mm_s",
+      "normal_g_spread_rate_qualifier",
+      "normal_g_spread_rate_status",
+      "normal_g_spread_rate_unknown_unit",
+      "oxygen_ambient_pct",
+      "oxygen_ambient_qualifier",
+      "oxygen_ambient_status",
+      "oxygen_final_pct",
+      "oxygen_final_qualifier",
+      "oxygen_final_status",
+      "oxygen_initial_pct",
+      "oxygen_initial_qualifier",
+      "oxygen_initial_status",
+      "quality_issue_count",
+      "reduced_g_burn_length_unverified_qualifier",
+      "reduced_g_burn_length_unverified_status",
+      "reduced_g_burn_length_unverified_unknown_unit",
+      "reduced_g_spread_unverified_mm_s",
+      "reduced_g_spread_unverified_qualifier",
+      "reduced_g_spread_unverified_status",
+      "reduced_g_spread_unverified_unknown_unit",
+      "repository_version",
+      "source_doi",
+      "source_record_id",
+      "source_sample_id",
+      "source_test_id",
+      "source_url",
+      "study_name",
+      "test_date",
+      "test_date_raw",
+      "thickness_mm",
+      "thickness_qualifier",
+      "thickness_status",
+      "thickness_unknown_unit",
+      "width_mm",
+      "width_qualifier",
+      "width_status"
+    ],
+    "condition_rows": 735,
+    "condition_fields_compared": [
+      "experiment_id",
+      "field",
+      "investigation_id",
+      "lower_bound",
+      "method",
+      "qualifier",
+      "source_column",
+      "source_record_id",
+      "source_test_id",
+      "source_url",
+      "status",
+      "unit",
+      "upper_bound",
+      "value"
+    ],
+    "source": "five versioned NASA experimental CSVs; source cells and quality exclusions checked by test_pipeline",
+    "limitations": [
+      "Source ambiguities and unverified physical interpretations remain explicit; no values were imputed."
+    ]
+  },
+  "api_and_exports": {
+    "base_url": "https://combuslab.vercel.app",
+    "scope": "first 60 seconds and final 10 seconds of all 13 series trials; both gases; CSV and JSON",
+    "windows_checked": 52,
+    "series_requests": 26,
+    "export_requests": 104,
+    "channels": [
+      "o2",
+      "co2"
+    ],
+    "formats": [
+      "csv",
+      "json"
+    ]
+  },
+  "source_link_reachability": {
+    "checked": 23,
+    "reachable": 23,
+    "checked_at": "2026-12-18T03:58:36.098Z"
+  },
+  "acme": {
+    "test_days": 32,
+    "flames_ignited": 344,
+    "source_sha256": "9fafbc5b3dddaf715ce8025ed9154ce297803f7b69a935f077ec26c8249e44c0",
+    "meaning": "Daily counts, not ignition rates, flame spread or soot concentration."
+  },
+  "not_independently_validated": [
+    "Physical calibration of NASA sensors and sensor response delays.",
+    "Alignment between published flame-front images and gas instrument clocks.",
+    "Original values for unused sensor channels and original telemetry values; published clock/admission invariants were checked.",
+    "The complete historical 420421-row support master was not regenerated. Its older integration/expanded suites require historical artifacts."
+  ],
+  "predictive_model": "Deferred. Data agreement does not establish predictive accuracy or causal effects.",
+  "finite_snapshot_values": "All snapshotted numeric metadata and measurement values checked before JSON serialization.",
+  "source_table_quality_flags": {
+    "source_thickness_review": 4,
+    "dimension_orientation_conflict": 4,
+    "header_semantics_unverified": 18,
+    "unit_not_explicit": 5,
+    "ambiguous_numeric_text": 3,
+    "material_unresolved": 95,
+    "multiple_components": 2,
+    "invalid_date": 2,
+    "date_day_mismatch": 8,
+    "oxygen_outside_documented_campaign_range": 5,
+    "negative_sensor_reading": 13,
+    "date_campaign_review": 2
+  }
+}

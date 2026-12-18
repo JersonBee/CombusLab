@@ -24,9 +24,19 @@ beforeEach(() => { vi.resetAllMocks() })
 describe('scientific API', () => {
   it.each([
     ['catalog', 'page=0'],
+    ['catalog', 'page=1&page=2'],
+    ['series', 'experiment_id=trial&from_s=0&from_s=30'],
+    ['export', 'experiment_id=trial&mode=series&channel=o2&channel=co2&format=json'],
     ['catalog', 'flow_min=10&flow_max=2'],
+    ['catalog', 'view=unknown'],
+    ['catalog', 'page='],
+    ['catalog', 'page=0x10'],
+    ['catalog', 'flow_min=0x10'],
     ['experiment', ''],
     ['series', 'experiment_id=trial&to_s=61'],
+    ['series', 'experiment_id=trial&from_s='],
+    ['series', 'experiment_id=trial&to_s=%20'],
+    ['series', 'experiment_id=trial&from_s=0x10&to_s=20'],
     ['export', 'experiment_id=trial&mode=series&channel=unknown&format=csv'],
   ])('rejects invalid %s input before querying', async (kind, query) => {
     expect((await request(kind, query)).status).toBe(400)
@@ -118,6 +128,34 @@ describe('scientific API', () => {
 
     expect(response.status).toBe(200)
     expect(JSON.parse(response.body)).toMatchObject({ experiment, conditions })
+  })
+
+  it.each([[], [{ channel: 'co2', unit: '%' }], [{ channel: 'o2', unit: 'raw' }],
+    [{ channel: 'o2', unit: '%' }, { channel: 'o2', unit: 'ppm' }]].map(units => [units]))(
+    'rejects a channel export without one verified concentration unit: %j', async units => {
+      const query = vi.fn()
+        .mockResolvedValueOnce({ rows: [{ investigation_id: 'PSI-100', source_test_id: 'S1' }] })
+        .mockResolvedValueOnce({ rows: units })
+        .mockResolvedValueOnce({ rows: [{ epoch_ms: '1000', time_s: 0, o2: 21, co2: 0 }] })
+      readSnapshot.mockImplementation(operation => operation({ query }))
+      const result = await request('export', 'experiment_id=trial&mode=series&channel=o2&format=csv')
+      expect(result.status).toBe(422)
+      expect(result.body).toContain('documented unit')
+      expect(result.headers['Content-Disposition']).toBeUndefined()
+    },
+  )
+
+  it('marks a large series as truncated and refuses a partial export', async () => {
+    const rows = Array.from({ length: 5001 }, (_, i) => ({ epoch_ms: String(i), time_s: i / 100, o2: 21 }))
+    readSnapshot.mockImplementation(operation => operation({ query: async sql => ({ rows:
+      sql.startsWith('SELECT * FROM combuslab.experiment_catalog')
+        ? [{ investigation_id: 'PSI-98', source_test_id: 'S1' }]
+        : sql.includes('saffire_channel_units') ? [{ channel: 'o2', unit: '%' }] : rows,
+    }) }))
+    const series = JSON.parse((await request('series', 'experiment_id=trial')).body)
+    expect(series.truncated).toBe(true)
+    expect(series.rows).toHaveLength(5000)
+    expect((await request('export', 'experiment_id=trial&mode=series&channel=o2&format=json')).status).toBe(422)
   })
 
   it('reports server errors and returns a generic 503', async () => {

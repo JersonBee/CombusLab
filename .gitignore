@@ -1,4 +1,6 @@
 .venv/
+.venv-quality/
+/quality-results/
 __pycache__/
 .hypothesis/
 tmp/psi_public_client.js

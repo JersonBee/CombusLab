@@ -8,12 +8,14 @@ import { RankingMethod } from '../components/RankingMethod'
 import { RequestStatus } from '../components/ScientificReading'
 import { useEvidence } from '../components/StudyInventory'
 import { rankStudies, researchContext, summarizeScenario, type Scenario } from '../scientificEvidence'
+import { scenarioError } from '../../../../supabase/functions/_shared/scenarios'
 
 export function SafetyInsights() {
   const evidence = useEvidence()
   const { applied: scenario, apply: setScenario } = useAppliedFilters<Scenario>(scenarios.spacecraft)
   useAssistantContext({ scenario })
   const trials = evidence.data?.rows ?? []
+  const invalidApplied = scenarioError(scenario)
   const coverage = summarizeScenario(trials, scenario)
   const candidates = rankStudies(trials, scenario).filter(study => study.best.matches > 0)
   const fullMatches = candidates.reduce((total, study) => total + study.fullMatches, 0)
@@ -29,8 +31,8 @@ export function SafetyInsights() {
         <p>This brief describes which experimental conditions and research objectives the NASA catalog covers.
           Mission-level fire risk and operating limits are outside its scope.</p>
       </section>
-      <CldFlameRelevance scenario={scenario} />
-      {!evidence.data ? <RequestStatus {...evidence} /> : coverage.length === 0 ? (
+      {!invalidApplied && <CldFlameRelevance scenario={scenario} />}
+      {invalidApplied ? <p role="alert">The applied URL criteria are invalid. Correct the fields and apply, or reset the evaluation.</p> : !evidence.data ? <RequestStatus {...evidence} /> : coverage.length === 0 ? (
         <p role="status">{trials.length ? 'Select a criterion to build an evidence brief.' : 'No trials are available.'}</p>
       ) : (
         <>

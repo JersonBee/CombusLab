@@ -8,12 +8,14 @@ import { useEvidence } from '../components/StudyInventory'
 import { ScenarioForm, scenarios } from '../components/ScenarioForm'
 import { CldFlameRelevance } from '../components/CldFlameEvidence'
 import { rankStudies, statusLabels, type Scenario } from '../scientificEvidence'
+import { scenarioError } from '../../../../supabase/functions/_shared/scenarios'
 
 export function Ranking() {
   const evidence = useEvidence()
   const { applied: selection, apply: setSelection } = useAppliedFilters<Scenario>(scenarios.spacecraft)
   useAssistantContext({ scenario: selection, chart: { kind: 'ranking' } })
   const studies = rankStudies(evidence.data?.rows ?? [], selection)
+  const invalidApplied = scenarioError(selection)
   const chartRows = studies.map(({ study, score, matching, quantitative }) => ({ study, score, matching, quantitative }))
 
   return (
@@ -23,8 +25,8 @@ export function Ranking() {
         <h2 className="svg-section-heading">Relevance to a fire-safety scenario</h2>
         <ScenarioForm value={selection} onApply={setSelection} submitLabel="Rank studies" />
         <RankingMethod />
-        <CldFlameRelevance scenario={selection} />
-        {!evidence.data ? <RequestStatus {...evidence} /> : studies.length === 0 ? <p>No trials available.</p> : studies[0].best.criteria.length === 0 ? <p role="status">Select at least one criterion and apply to calculate relevance.</p> : (
+        {!invalidApplied && <CldFlameRelevance scenario={selection} />}
+        {invalidApplied ? <p role="alert">The applied URL criteria are invalid. Correct the fields and apply, or reset the evaluation.</p> : !evidence.data ? <RequestStatus {...evidence} /> : studies.length === 0 ? <p>No trials available.</p> : studies[0].best.criteria.length === 0 ? <p role="status">Select at least one criterion and apply to calculate relevance.</p> : (
           <>
             <div className="grid gap-3 xl:grid-cols-3">
               {([

@@ -15,11 +15,16 @@ export default defineConfig({
     ...(process.platform === 'win32' ? { channel: 'msedge' } : {}),
     reducedMotion: 'reduce',
   },
-  webServer: {
+  webServer: [{
+    command: 'node e2e/download-server.mjs',
+    url: 'http://127.0.0.1:4187/__test_ready',
+    timeout: 30_000,
+    reuseExistingServer: false,
+  }, {
     env: { VITE_SUPABASE_URL: 'https://test.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-public-key', VITE_SENTRY_DSN: '' },
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4185 --strictPort',
+    command: 'npm run build && npm run preview -- --config e2e/vite.config.ts --host 127.0.0.1 --port 4185 --strictPort',
     url: 'http://127.0.0.1:4185',
     timeout: 180_000,
     reuseExistingServer: false,
-  },
+  }],
 })

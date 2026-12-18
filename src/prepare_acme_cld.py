@@ -1,6 +1,7 @@
 """Build the dashboard's daily CLD Flame counts from the NASA PSI source table."""
 
 import argparse
+import calendar
 import csv
 import hashlib
 import io
@@ -22,22 +23,29 @@ HEADERS = [
 def read_days(raw):
     if hashlib.sha256(raw).hexdigest() != SHA256:
         raise ValueError("The input does not match the verified PSI-21 version 1 file")
-    reader = csv.DictReader(io.StringIO(raw.decode("utf-8"), newline=""))
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8"), newline=""), strict=True)
     if reader.fieldnames != HEADERS:
         raise ValueError("Unexpected PSI-21 columns")
     days = {}
     for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"Invalid column count at line {reader.line_num}")
         day_code = row["Test Day"]
         count = row["Flames ignited"]
         test_type = row["Test Type"].strip()
-        if len(day_code) != 5 or not day_code.isdecimal() or not count.isdecimal() or not test_type:
+        if (len(day_code) != 5 or not day_code.isascii() or not day_code.isdecimal()
+                or not count.isascii() or not count.isdecimal() or not test_type):
             raise ValueError(f"Invalid test day, type or count at line {reader.line_num}")
         year = 2000 + int(day_code[:2])
         ordinal = int(day_code[2:])
+        if not 1 <= ordinal <= (366 if calendar.isleap(year) else 365):
+            raise ValueError(f"Invalid ordinal day: {day_code}")
         day = date(year, 1, 1) + timedelta(days=ordinal - 1)
         if day.year != year or day in days:
             raise ValueError(f"Invalid or duplicate test day: {day_code}")
         days[day] = {"date": day.isoformat(), "test_type": test_type, "flames_ignited": int(count)}
+    if not days:
+        raise ValueError("The source contains no test days")
     return [days[day] for day in sorted(days)]
 
 

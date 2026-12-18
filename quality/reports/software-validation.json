@@ -1,0 +1,50 @@
+{
+  "validated_at": "2026-12-18T08:22:38.548Z",
+  "base_commit": "1de8009a1e0cb807fffd9d3cccbe071286aa9a28",
+  "scope": "Current public application; acceptance inventory is in Changeme_Nasa/docs/quality.md",
+  "commands": {
+    "npm test": {
+      "passed": 167,
+      "failed": 0
+    },
+    "npm run test:e2e": {
+      "passed": 30,
+      "failed": 0,
+      "production_build": "passed",
+      "execution_note": "28-case full suite plus 2 final targeted URL recovery cases; production builds passed."
+    },
+    "python -m quality.check_fast": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "additional_checks": [
+    "ACME snapshot regeneration check",
+    "Python compilation",
+    "Read-only database snapshot and original-source reconciliation",
+    "23 NASA source links reachable",
+    "Local real-API validation and export smoke checks",
+    "Eight live copilot cases with four Groq provider answers",
+    "16 effective database grant invariants",
+    "18 production reads at concurrency 3",
+    "300 ranking evaluations over the audited 263-trial catalog",
+    "Zero known production dependency audit findings in API and dashboard"
+  ],
+  "fixes": [
+    "Reject empty/ragged ACME tables and invalid source date/count encodings.",
+    "Reject ambiguous API numeric formats and series exports without one documented concentration unit.",
+    "Reject invalid assistant chart/scenario context instead of silently explaining defaults.",
+    "Keep dependency pins unchanged when building source tables.",
+    "Package the existing English dataset guide instead of deleted internal documentation.",
+    "Preserve source CSV bytes across Windows/Linux checkouts.",
+    "Reject nonfinite audit values before JSON can turn them into nulls."
+  ],
+  "publication_at_validation": "Pending the user-provided commit message; no push or Edge deployment for this phase.",
+  "limitations": [
+    "Functional cases do not prove the absence of every defect.",
+    "Historical master reproduction and unexposed channel source comparisons are outside this current-application audit; see current-data-audit.json."
+  ],
+  "total_passed": 219,
+  "closure_report": "quality/reports/closure-validation.json"
+}

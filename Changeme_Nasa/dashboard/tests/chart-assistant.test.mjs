@@ -29,7 +29,7 @@ const env = {
 function ask(body = {}, headers = { Origin: origin }) {
   return handle(new Request('https://supabase.example/functions/v1/chart-assistant', {
     method: 'POST',
-    headers,
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify({
       experiment_id: 'PSI-100:S1:r2', channel: 'o2', from_s: 0, to_s: 5,
       question: 'What does this chart show?', ...body,
@@ -62,7 +62,7 @@ it('rejects unsupported observations and ignores suggestions without an availabl
   const observations = chartObservations(summarizeChart(series, 'o2').evidence)
   expect(() => readExplanation('{"observations":["unverified"]}', observations, ['co2'])).toThrow()
   expect(readExplanation('{"observations":["overview"],"suggested_channel":"co2"}', observations, []))
-    .toEqual({ answer: observations.overview, suggested_channel: undefined })
+    .toEqual({ answer: [observations.overview, observations.gaps, observations.limits].join('\n\n'), suggested_channel: undefined })
 })
 
 it('answers without a session and runs provider failover on the selected chart', async () => {

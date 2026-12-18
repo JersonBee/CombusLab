@@ -11,8 +11,13 @@ export type Series = {
 }
 
 export function summarizeChart(series: Series, channel: Channel) {
+  if (!Array.isArray(series?.units) || !Array.isArray(series?.rows) || series.rows.length > 5000 ||
+      series.time_reference !== 'first_calibrated_record' ||
+      series.rows.some((row, index) => !Number.isFinite(row.time_s) ||
+        (index > 0 && row.time_s <= series.rows[index - 1].time_s))) return null
   const availableChannels = channels.filter(name =>
-    series.units.some(unit => unit.channel === name && unit.unit) &&
+    series.units.filter(unit => unit.channel === name).length === 1 &&
+    series.units.some(unit => unit.channel === name && ['%', 'ppm'].includes(unit.unit)) &&
     series.rows.some(row => Number.isFinite(row[name]) && Number.isFinite(row.time_s)))
   const unit = series.units.find(item => item.channel === channel)?.unit
   if (!unit || !availableChannels.includes(channel) || series.truncated) return null
@@ -62,7 +67,8 @@ export function readExplanation(text: string, observations: ReturnType<typeof ch
       !result.observations.every(id => typeof id === 'string' && Object.hasOwn(observations, id))) {
     throw new Error('Invalid explanation')
   }
-  const ids = [...new Set(result.observations as Observation[])]
+  // Scientific limits and gaps must not depend on a model following a prompt.
+  const ids = [...new Set([...(result.observations as Observation[]), 'gaps', 'limits'] as Observation[])]
   const suggested = 'suggested_channel' in result ? result.suggested_channel : null
   const suggestedChannel = allowed.find(channel => channel === suggested)
   return { answer: ids.map(id => observations[id]).join('\n\n'), suggested_channel: suggestedChannel }

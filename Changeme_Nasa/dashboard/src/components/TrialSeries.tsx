@@ -23,6 +23,7 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
   const defaults = { ...defaultSeriesWindow, channel: 'o2' }
   const { draft, setDraft, applied, apply, pending } = useAppliedFilters(defaults)
   const selection = isSeriesWindowValid(applied) && ['o2', 'co2'].includes(applied.channel) ? applied : defaults
+  const invalidApplied = selection === defaults
   const interval = { from_s: selection.from_s, to_s: selection.to_s }
   const [revision, setRevision] = useState(0)
   function resetChart() {
@@ -33,7 +34,8 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
   const series = useReading<Series>('/api/series?' + params)
   const data = series.data
   const available = channels.flatMap(channel => {
-    const unit = data?.units.find(item => item.channel === channel.name)?.unit
+    const units = data?.units.filter(item => item.channel === channel.name) ?? []
+    const unit = units.length === 1 && ['%', 'ppm'].includes(units[0].unit) ? units[0].unit : null
     return unit ? [{ ...channel, unit }] : []
   })
   const selected = available.find(channel => channel.name === selection.channel)
@@ -70,7 +72,9 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
         {invalidInterval ? 'Use an ascending time window of up to 60 seconds.' : 'Up to 60 seconds per window.'}
       </p>
       <PendingChanges pending={pending} />
+      {invalidApplied && <p role="alert">Invalid chart parameters in the URL. Showing the default O₂ window of 0–60 s; correct the fields and apply, or reset the chart.</p>}
       <p className="text-sm">Applied chart · {selection.channel.toUpperCase()} · {interval.from_s}–{interval.to_s} s</p>
+      <p className="text-sm text-muted">Gaps are missing readings, not zero. Lines connect available samples; they do not prove a continuous trend or explain its cause.</p>
       {!data ? <RequestStatus {...series} /> : (
         <>
           {selected && data.rows.some(row => Number.isFinite(row[selected.name])) ? (

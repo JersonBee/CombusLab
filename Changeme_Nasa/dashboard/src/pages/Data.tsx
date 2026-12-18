@@ -70,6 +70,7 @@ function ModelData({ trial }: { trial: Evidence }) {
           <button type="button" className="svg-input p-2" onClick={() => apply(defaults)}>Reset export parameters</button>
         </form>
         <PendingChanges pending={pending} />
+        {selection === defaults && <p role="alert">Invalid export parameters in the URL. Showing the default channel and 0–60 s window; correct the fields and apply, or reset the export parameters.</p>}
         {invalidWindow && <p role="alert">Use a time window of at most 60 seconds in ascending order.</p>}
         <p>Export selection · {selection.channel.toUpperCase()} · {selection.from_s}–{selection.to_s} s from the first calibrated record.</p>
         <DownloadLinks id={trial.experiment_id} selection={selection} />

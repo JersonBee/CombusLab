@@ -29,14 +29,16 @@ class ParsingTests(unittest.TestCase):
         self.assertIsNone(x['value'])
         self.assertEqual((x['lower_bound'],x['upper_bound']),(22.,22.1))
 
-    @settings(max_examples=100)
+    # Semantic properties are independent of host scheduling. Performance has
+    # separate explicit acceptance benchmarks in quality/.
+    @settings(max_examples=100, deadline=None)
     @given(st.floats(min_value=0.001,max_value=1000,allow_nan=False,allow_infinity=False))
     def test_unit_conversion_preserves_magnitude(self,x):
         p=parse_value(f'{x:.8f} cm')
         mm=convert(p,'mm')
         self.assertAlmostEqual(mm['value'],float(f'{x:.8f}')*10,places=8)
 
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     @given(st.text(max_size=100))
     def test_arbitrary_input_is_preserved_as_a_status(self,s):
         p=parse_value(s)
