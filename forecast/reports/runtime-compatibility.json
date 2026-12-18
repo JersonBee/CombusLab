@@ -1,0 +1,1051 @@
+{
+  "checked_at": "2026-12-18",
+  "scope": "Synthetic runtime compatibility only",
+  "status": "runtime_compatibility_passed",
+  "format": "combuslab-recurrent-v1 JSON, single-layer GRU/LSTM and residual linear head",
+  "native_ml_dependencies": 0,
+  "colab": {
+    "notebook": "https://colab.research.google.com/drive/1sjru_KCrPXiDHXr6u5Qz82pG_TfCo-8x",
+    "method": "Observed notebook output, not a downloaded raw artifact",
+    "torch": "2.14.1+cpu",
+    "node": "v22.23.5",
+    "models": 10,
+    "cases": 40,
+    "parity_elements": 6240,
+    "maximum_absolute_error": 1.6420665982508353e-7,
+    "absolute_tolerance": 0.00001,
+    "relative_tolerance": 0.00001,
+    "probe_sha256": "df85d6220cd804b84553290e09fea65dd0e556948d3fd3ec2a9de22d95332314",
+    "maximum_artifact_bytes": 298402,
+    "maximum_compute_p95_ms": 11.421110999999996
+  },
+  "transport": "MCP connector wall time includes access/share overhead. Sequential cold/warm screen. Concurrent connector timings include possible tool queueing; assess success and parity, not API concurrency latency.",
+  "cold_p95_ms": 4369,
+  "warm_p95_ms": 3299,
+  "max_rss_mb": 75.81640625,
+  "max_deployed_regular_file_bytes": 10795,
+  "cold": [
+    {
+      "deployment": "dpl_GqPwsuj27gD97Up352a3fCywtpvk",
+      "url": "combuslab-fdqfd4ea9-jerson-bee.vercel.app",
+      "connector_ms": 4228,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 75.66015625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 11.111018999999942,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.5914429999993445,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_G1EPkTG4rSN9hxaS8tCdNvR7KWGp",
+      "url": "combuslab-3pd3f6042-jerson-bee.vercel.app",
+      "connector_ms": 4128,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 7.147186999998667,
+        "node": "v26.15.1",
+        "rss_mb": 74.9375,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 9.995046000000002,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.412413999998535,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_4PWtdPrbaUZiCLSaAzS8QvcYd3Cw",
+      "url": "combuslab-vascz1yi5-jerson-bee.vercel.app",
+      "connector_ms": 4369,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 6.082985999999437,
+        "node": "v26.15.1",
+        "rss_mb": 75.2734375,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 9.935316000000057,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.370449999999437,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10795
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_2TjjvUcP3CLnA58izr5fFwC7tR8N",
+      "url": "combuslab-orn957tqi-jerson-bee.vercel.app",
+      "connector_ms": 3573,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 7.298236999999972,
+        "node": "v26.15.1",
+        "rss_mb": 75.60546875,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 11.605779999999868,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.5212430000001405,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10795
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_9kJrEU1ewQ2VmSP7Y2CccpdUkuNK",
+      "url": "combuslab-j9okw2zyy-jerson-bee.vercel.app",
+      "connector_ms": 3335,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 6.653942999999799,
+        "node": "v26.15.1",
+        "rss_mb": 75.81640625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 10.647746000000097,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.7103350000006685,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10795
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    }
+  ],
+  "warm": [
+    {
+      "connector_ms": 3827,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.40625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.087303000000247,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.299588000001677,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1677,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.081422000002931,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.348211999997147,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1458,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.90625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.7507910000058473,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 6.157903999999689,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1626,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.90625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.236299999996845,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.141418999999587,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1606,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.90625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.09347799999523,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.474908999996842,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1883,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 73.90625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.894471999999951,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 6.286479999995208,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 2147,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.15625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 51.05565799999749,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 25.622849999999744,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 2051,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.40625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 14.194546999999147,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 10.504017999999633,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 2265,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.40625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 5.075301000004401,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.768602999996801,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1616,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.40625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 5.236056000001554,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.30590200000006,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1758,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.40625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.1616590000048745,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.746283000000403,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1703,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.53125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.854162000003271,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.7370910000026925,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1841,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.53125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.766563999990467,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.326938999991398,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1791,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.53125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.820337000011932,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.153942000004463,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1666,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.958180999994511,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 10.028019999997923,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1743,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 7.508795000001555,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.097552000006544,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1675,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.9739169999957085,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.783758999998099,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 1865,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.920784999994794,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.45872199999576,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 2425,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 5.719469000003301,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.548965000009048,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 3299,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 75.28125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 3.936472000001231,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.272907999999006,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    }
+  ],
+  "concurrent": [
+    {
+      "connector_ms": 7281,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 74.8515625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 7.902281000002404,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 10.578638999999384,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 8777,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 75.1015625,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.201671999995597,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.856526000003214,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "connector_ms": 5063,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": false,
+        "initialization_ms": 8.263543000000027,
+        "node": "v26.15.1",
+        "rss_mb": 75.78125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 4.622514000002411,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 6.278603999991901,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    }
+  ],
+  "excluded_exploratory_parallel_cold": [
+    {
+      "deployment": "dpl_DGrnUHtsFjtZeHvjgWULD7ZVXHhm",
+      "url": "combuslab-mwv1q95xl-jerson-bee.vercel.app",
+      "connector_ms": 3871,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 8.20719999999983,
+        "node": "v26.15.1",
+        "rss_mb": 75.41796875,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 9.836389999999483,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.063603000000512,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10762
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_8BK78MRKNuj1fbdAB4BUFymK7EiN",
+      "url": "combuslab-jzwn7i5ch-jerson-bee.vercel.app",
+      "connector_ms": 7836,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 8.795030000000224,
+        "node": "v26.15.1",
+        "rss_mb": 75.671875,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 11.446416999999201,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 6.0054540000001,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    },
+    {
+      "deployment": "dpl_pa8ySJHyJYfyioTNPGsTyHorT2yi",
+      "url": "combuslab-5s0vpg4oy-jerson-bee.vercel.app",
+      "connector_ms": 12960,
+      "status": 200,
+      "body": {
+        "scope": "synthetic_runtime_probe_not_a_scientific_forecast",
+        "first_invocation_in_instance": true,
+        "initialization_ms": 6.293804999999338,
+        "node": "v26.15.1",
+        "rss_mb": 76.64453125,
+        "models": [
+          {
+            "kind": "GRU",
+            "warm_compute_p95_ms": 10.333099999999831,
+            "samples": 30
+          },
+          {
+            "kind": "LSTM",
+            "warm_compute_p95_ms": 5.62221800000043,
+            "samples": 30
+          }
+        ],
+        "parity": {
+          "maximum_absolute_error": 3.5296778971849463e-9,
+          "tolerance": 0.000001
+        },
+        "bundle": {
+          "files": 4,
+          "bytes": 10794
+        },
+        "limitation": "Compute only. NASA retrieval and full forecast API latency are validated in later stages."
+      }
+    }
+  ],
+  "limitations": [
+    "Five cold samples are a compatibility screen, not a confidence guarantee.",
+    "The synthetic diagnostic measures runtime work only. Trained model, canonical NASA retrieval, full application routes and total forecast API SLA must be validated in stages 3 and 6.",
+    "Deployed file sizes exclude managed platform runtime; RSS is an observed process sample, not peak container allocation.",
+    "Browser-triggered Colab downloads did not produce a recoverable download event; parity ran with the repository Node runtime uploaded into Colab instead.",
+    "Direct share-link authentication from PowerShell redirected to Vercel login; direct HTTP timings were not used. All accepted cloud requests used the authenticated Vercel connector.",
+    "Exploratory parallel connector calls were queued and exceeded 10 s once. Retained separately rather than mislabelled as isolated HTTP latency."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "runtime-viability-v1",
+  "scope": "synthetic runtime compatibility, not scientific forecast SLA certification",
+  "cold_samples": 5,
+  "warm_samples": 20,
+  "concurrent_requests": 3,
+  "compute_repetitions_per_model_per_request": 30,
+  "cold_definition": "First handler invocation on a fresh preview deployment; reject samples where first_invocation_in_instance is false.",
+  "request_clock": "Connector wall time, conservatively including authentication/share-link overhead; not isolated HTTP transport latency.",
+  "p95_method": "Sorted nearest rank ceil(0.95*n)-1. Five cold samples are a screening measurement, not a confidence guarantee.",
+  "cold_p95_budget_ms": 10000,
+  "warm_p95_budget_ms": 5000,
+  "rss_budget_mb": 128,
+  "deployed_regular_file_budget_bytes": 33554432,
+  "artifact_budget_bytes": 2097152,
+  "parity_absolute_tolerance": 0.00001,
+  "parity_relative_tolerance": 0.00001,
+  "cloud_golden_absolute_tolerance": 0.000001,
+  "integration_followup": "Re-run with the trained artifact, canonical NASA retrieval and full application in stages 3 and 6. Diagnostic requests return timings only and never forecast curves."
+}

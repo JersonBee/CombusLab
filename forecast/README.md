@@ -82,6 +82,18 @@ python -m quality.check_fast
 
 Connection to Colab was verified through its notebook UI on 2026-12-18 with Python 3.13.18 on Linux. This does **not** establish a CLI/MCP authentication session. Colab can disconnect; use the saved notebook and reproducible archive to resume. Do not use anti-idle scripts. Later training must save checkpoints and retrieve outputs instead of relying on runtime memory.
 
-## Scope limits
+## Stage 1 · Portable recurrent inference
+
+The selected execution format is a strict JSON weight contract, `combuslab-recurrent-v1`, implemented by [`runtime.mjs`](../Changeme_Nasa/server/modules/forecast/runtime.mjs). It supports one GRU or LSTM layer, a direct 30-second linear head and a residual from the last observed gas pair. It introduces **no native ML dependency** into the common API router. Unsupported architectures, corrupt tensors and incomplete/nonfinite histories fail explicitly. Every prediction starts with fresh hidden and cell state.
+
+The [compatibility report](reports/runtime-compatibility.json) records an independently executed PyTorch/Node comparison in Colab: ten synthetic configurations, forty cases and 6,240 output elements, with maximum absolute difference below `1.7e-7`. The declared tolerance is `1e-5 + 1e-5 × |reference|`. Node 26.15.1 in Vercel additionally passed fixed PyTorch golden vectors. Eleven new regression tests passed alongside the existing suite: **178 tests total**.
+
+The preview-only [`runtime_probe.mjs`](runtime_probe.mjs) is deliberately outside `api/` and the production router. An explicit five-file source allowlist was deployed to the existing Vercel project as previews. Its deployed regular files measured at most 10,795 bytes, excluding the managed runtime. Five fresh-deployment first invocations, twenty sequential warm requests and three concurrently requested probes all succeeded. Connector-inclusive p95 was **4,369 ms cold / 3,299 ms warm**; sampled process RSS stayed below 76 MB. [Budgets and measurement definitions](runtime-budget.json) are fixed separately. Exploratory parallel connector calls included queueing; the slower measurement is preserved in the report and is not presented as isolated HTTP latency.
+
+These are compatibility screening results with synthetic inputs. They **do not certify the complete scientific endpoint's latency**, peak container memory, or predictive accuracy. Re-run the same budgets with the frozen trained artifact, canonical NASA retrieval and the complete application in stages 3 and 6. The existing public catalog, series and copilot passed the bounded service acceptance check after the stage 0 deployment: eighteen scientific reads and eight assistant cases, including applied-ranking changes.
+
+To reproduce the cross-language comparison in Colab, run `python forecast/export_probe.py --output recurrent-probe.json`, then `node forecast/check_runtime.mjs recurrent-probe.json` in a checkout with the same source layout. The Node checker writes `forecast/reports/runtime-parity.json`. [`golden_reference.py`](golden_reference.py) regenerates the independent small reference vectors used by Vitest. Colab downloads were unavailable through the browser download event in this session, so the repository's Node checker was uploaded and executed directly in Colab; the report identifies this observation method rather than claiming a downloaded raw artifact.
+
+## Scientific scope limits
 
 This is a retrospective held-out-trial demonstration. It does not predict real spacecraft emergencies, flame spread, extinction or causal effects. Thirteen trials and three final cases do not establish transfer to new campaigns, apparatus or materials. Sensor delay, calibration accuracy and video-to-instrument physical synchronization are not established by these software checks. All model accuracy and production-inference claims remain unverified until their respective stages pass.
