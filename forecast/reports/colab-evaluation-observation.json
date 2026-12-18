@@ -1,0 +1,68 @@
+{
+  "observed_on": "2026-12-18",
+  "observation_method": "Saved Colab outputs plus downloaded archive verified locally, with complete release-file hashes and portable Python/Node parity",
+  "notebook": "https://colab.research.google.com/drive/1sjru_KCrPXiDHXr6u5Qz82pG_TfCo-8x",
+  "status": "held_out_evaluation_parity_and_local_artifact_retrieval_passed",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "selection": {
+    "kind": "LSTM",
+    "history_s": 30,
+    "hz": 1,
+    "epochs": 4,
+    "seed": 7,
+    "ridge_alpha": 100
+  },
+  "development_fits": 72,
+  "original_run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+  "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+  "final_trials": 3,
+  "normalized_macro_mae": {
+    "RNN": 0.048854290092168365,
+    "Ridge": 0.049154305553677995,
+    "Persistence": 0.04935855818595237
+  },
+  "parity": {
+    "cases": 3,
+    "maximum_absolute_error": 2.34269103671636e-07,
+    "absolute_tolerance": 1e-05,
+    "relative_tolerance": 1e-05
+  },
+  "local_node_checks": {
+    "node": "v22.23.5",
+    "trials": 3,
+    "requests": 9,
+    "load_and_parity_ms": 53.98348899999999,
+    "generate_p95_ms": 18.319248999999985,
+    "sampled_rss_mb": 68.90234375
+  },
+  "export": {
+    "name": "forecast-release.zip",
+    "bytes": 202257,
+    "sha256": "2e9a9a89039e52879db0f7c36638b42b8842917c7cb0e49ebc2c3d53f412eee7",
+    "recovered_locally": true
+  },
+  "runtime_reset": {
+    "original_temporary_checkpoints_lost": true,
+    "original_fold_scores_preserved": 72,
+    "original_neural_artifact_reproduced_byte_for_byte": false,
+    "original_choice_hash_reproduced": true,
+    "original_ridge_development_report_hash_reproduced": true,
+    "current_release_is_new_refit_of_unchanged_frozen_configuration": true,
+    "refit_recorded_before_final_data_access": true,
+    "cause_of_neural_byte_difference": "not established"
+  },
+  "limitations": [
+    "Small descriptive improvement on three reserved trials; overlapping windows are not independent experiments.",
+    "No statistical significance, causal or spacecraft safety claim.",
+    "Local Node checks do not certify complete Vercel API latency."
+  ],
+  "local_verification": {
+    "node": "v24.15.0",
+    "trials": 3,
+    "requests": 9,
+    "maximum_absolute_error": 2.34269103671636e-07,
+    "load_and_parity_ms": 1111.7496,
+    "generate_p95_ms": 30.99240000000009,
+    "sampled_rss_mb": 46.9453125
+  }
+}

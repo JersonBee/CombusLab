@@ -27,7 +27,7 @@ def main():
             if (base / 'requirements.txt').read_bytes() != pins:
                 raise ValueError('The data build changed its dependency pins')
             suite = unittest.TestSuite()
-            for pattern in ("test_pipeline.py", "test_acme_quality.py", "test_quality_contracts.py", "test_forecast_protocol.py"):
+            for pattern in ("test_pipeline.py", "test_acme_quality.py", "test_quality_contracts.py", "test_forecast_protocol.py", "test_forecast_training.py"):
                 suite.addTests(unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern=pattern))
             # test_pipeline imports ROOT from the patched module on first load.
             result = unittest.TextTestRunner(verbosity=2).run(suite)

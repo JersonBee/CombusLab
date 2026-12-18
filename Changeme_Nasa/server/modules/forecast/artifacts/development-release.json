@@ -1,0 +1,11 @@
+{
+  "status": "development_fit_complete_final_not_evaluated",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+  "files": {
+    "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+    "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+    "recurrent-choice.json": "4c6a9a4caa2f05ffb95c4f41aaf233c99321134645f2a9d4b87b5e8448b2a767",
+    "baseline-choice.json": "a226aaf73beec283371dd58db56fbf08b772cb2872fcc05cf7c6cb30f123eab3"
+  }
+}

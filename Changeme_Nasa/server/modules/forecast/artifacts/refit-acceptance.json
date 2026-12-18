@@ -1,0 +1,11 @@
+{
+  "status": "new_refit_frozen_before_final_evaluation",
+  "source_run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "model_sha256": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+  "original_model_sha256": "e9466da8146a3e1a72ed4be4e00c926d8815a5accfefea41e8550d49149b15cd",
+  "selected_configuration_unchanged": true,
+  "original_baseline_choice_hash_unchanged": true,
+  "exact_original_neural_reproduction": false,
+  "reason": "The free runtime reset. The current artifact is a new refit of the preselected configuration, not a bitwise copy of the lost model. The cause of the byte difference was not established."
+}

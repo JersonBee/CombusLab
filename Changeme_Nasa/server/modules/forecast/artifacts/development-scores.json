@@ -1,0 +1,302 @@
+{
+  "schema": "combuslab-development-observation-v1",
+  "run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+  "source": "Saved Colab notebook cell 7 output observed before final evaluation",
+  "selected": "LSTM-30s-1Hz",
+  "fold_trial_counts": [
+    4,
+    3,
+    3
+  ],
+  "fold_scores": [
+    {
+      "completed": "GRU-30s-1Hz-seed7-fold0.json",
+      "score": 0.03907747822694652
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed7-fold1.json",
+      "score": 0.05364210522414858
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed7-fold2.json",
+      "score": 0.19817536154879742
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed19-fold0.json",
+      "score": 0.039092392237012184
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed19-fold1.json",
+      "score": 0.053759658363132866
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed19-fold2.json",
+      "score": 0.19403188096379523
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed41-fold0.json",
+      "score": 0.039084496179559274
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed41-fold1.json",
+      "score": 0.053220740419157975
+    },
+    {
+      "completed": "GRU-30s-1Hz-seed41-fold2.json",
+      "score": 0.19858440164187754
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed7-fold0.json",
+      "score": 0.047237831002587875
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed7-fold1.json",
+      "score": 0.0647802333855593
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed7-fold2.json",
+      "score": 0.21700393430560183
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed19-fold0.json",
+      "score": 0.047225944462026714
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed19-fold1.json",
+      "score": 0.06476683199844388
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed19-fold2.json",
+      "score": 0.21348030925987446
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed41-fold0.json",
+      "score": 0.04665651312472005
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed41-fold1.json",
+      "score": 0.06243325770206068
+    },
+    {
+      "completed": "GRU-30s-5Hz-seed41-fold2.json",
+      "score": 0.22377456005968874
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed7-fold0.json",
+      "score": 0.039077430545518786
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed7-fold1.json",
+      "score": 0.05363944097772509
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed7-fold2.json",
+      "score": 0.1984940120628629
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed19-fold0.json",
+      "score": 0.03909239200648872
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed19-fold1.json",
+      "score": 0.05375965912893977
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed19-fold2.json",
+      "score": 0.1945127544380512
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed41-fold0.json",
+      "score": 0.03908449576225797
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed41-fold1.json",
+      "score": 0.053224625005725876
+    },
+    {
+      "completed": "GRU-60s-1Hz-seed41-fold2.json",
+      "score": 0.19920435789989344
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed7-fold0.json",
+      "score": 0.04723783100999734
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed7-fold1.json",
+      "score": 0.06478023340253353
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed7-fold2.json",
+      "score": 0.2170038563745181
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed19-fold0.json",
+      "score": 0.04722594448808668
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed19-fold1.json",
+      "score": 0.06476683199968206
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed19-fold2.json",
+      "score": 0.2134863012968874
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed41-fold0.json",
+      "score": 0.04665651312924226
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed41-fold1.json",
+      "score": 0.06243325781635462
+    },
+    {
+      "completed": "GRU-60s-5Hz-seed41-fold2.json",
+      "score": 0.2237815313915794
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed7-fold0.json",
+      "score": 0.03907479650691426
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed7-fold1.json",
+      "score": 0.053591589059488694
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed7-fold2.json",
+      "score": 0.18911221170646778
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed19-fold0.json",
+      "score": 0.039073758662276276
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed19-fold1.json",
+      "score": 0.05362062508393496
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed19-fold2.json",
+      "score": 0.18857491960146633
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed41-fold0.json",
+      "score": 0.0390996963359074
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed41-fold1.json",
+      "score": 0.05381549977038522
+    },
+    {
+      "completed": "LSTM-30s-1Hz-seed41-fold2.json",
+      "score": 0.19008237626127605
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed7-fold0.json",
+      "score": 0.046599491435456684
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed7-fold1.json",
+      "score": 0.06201657326888516
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed7-fold2.json",
+      "score": 0.20883266603041384
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed19-fold0.json",
+      "score": 0.04719591198606155
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed19-fold1.json",
+      "score": 0.06476791305581336
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed19-fold2.json",
+      "score": 0.20888234737080855
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed41-fold0.json",
+      "score": 0.047027584071128364
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed41-fold1.json",
+      "score": 0.06478832665501072
+    },
+    {
+      "completed": "LSTM-30s-5Hz-seed41-fold2.json",
+      "score": 0.2102934378865622
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed7-fold0.json",
+      "score": 0.03907479637338817
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed7-fold1.json",
+      "score": 0.053597214861801294
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed7-fold2.json",
+      "score": 0.18911507304279052
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed19-fold0.json",
+      "score": 0.039073758128717946
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed19-fold1.json",
+      "score": 0.05361703943721379
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed19-fold2.json",
+      "score": 0.18857551120519392
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed41-fold0.json",
+      "score": 0.03909969617949486
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed41-fold1.json",
+      "score": 0.05381550019423841
+    },
+    {
+      "completed": "LSTM-60s-1Hz-seed41-fold2.json",
+      "score": 0.1900903055025965
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed7-fold0.json",
+      "score": 0.04659949146368055
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed7-fold1.json",
+      "score": 0.06202608053362166
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed7-fold2.json",
+      "score": 0.20883266591091215
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed19-fold0.json",
+      "score": 0.04719591196707449
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed19-fold1.json",
+      "score": 0.06476791307138759
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed19-fold2.json",
+      "score": 0.20888234404295603
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed41-fold0.json",
+      "score": 0.04702758401181623
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed41-fold1.json",
+      "score": 0.06478832666363256
+    },
+    {
+      "completed": "LSTM-60s-5Hz-seed41-fold2.json",
+      "score": 0.21029348308747287
+    }
+  ],
+  "original_detailed_checkpoints_retained": false
+}

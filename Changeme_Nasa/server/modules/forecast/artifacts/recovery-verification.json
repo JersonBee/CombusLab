@@ -1,0 +1,21 @@
+{
+  "status": "reproduction_checked",
+  "original_run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+  "expected": {
+    "model.json": "e9466da8146a3e1a72ed4be4e00c926d8815a5accfefea41e8550d49149b15cd",
+    "parity-vectors.json": "0660e4d51238c41222dbc20eb6a819029769208496db18d9cd8b66c6f6d99e1f",
+    "recurrent-choice.json": "4c6a9a4caa2f05ffb95c4f41aaf233c99321134645f2a9d4b87b5e8448b2a767",
+    "baseline-choice.json": "a226aaf73beec283371dd58db56fbf08b772cb2872fcc05cf7c6cb30f123eab3"
+  },
+  "observed": {
+    "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+    "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+    "recurrent-choice.json": "4c6a9a4caa2f05ffb95c4f41aaf233c99321134645f2a9d4b87b5e8448b2a767",
+    "baseline-choice.json": "a226aaf73beec283371dd58db56fbf08b772cb2872fcc05cf7c6cb30f123eab3"
+  },
+  "exact_reproduction": false,
+  "selection_source": "Saved Colab cell 7 output, observed before final-data access",
+  "limitations": [
+    "Original detailed fold checkpoints were lost with the runtime. The selected configuration is reproduced without changing its settings."
+  ]
+}

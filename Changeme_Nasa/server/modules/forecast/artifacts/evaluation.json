@@ -1,0 +1,673 @@
+{
+  "status": "held_out_evaluation_complete",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+  "snapshot_sha256": "f1143b338ff3db1d7c4d3387513d20e4cacc127580a7a90501ef592b5a7f3a9b",
+  "final_trial_ids": [
+    "PSI-100:S1:r2",
+    "PSI-98:S1:r2",
+    "PSI-99:2-9:r10"
+  ],
+  "common_origins": 2100,
+  "models": {
+    "RNN": {
+      "score": 0.048854290092168365,
+      "aggregation": "Mean per-origin metrics within trial, equal trials/gases/horizons",
+      "reference_hz": 1,
+      "native_hz": 1,
+      "rows": [
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.0009632754496663457,
+          "rmse_pp": 0.0011104410812957694,
+          "endpoint_absolute_error_pp": 0.0016431815630603287,
+          "native_mae_pp": 0.0009632754496663457,
+          "normalized_mae": 0.009707552900407299
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.0017301670018482769,
+          "rmse_pp": 0.0019662822325432466,
+          "endpoint_absolute_error_pp": 0.003084329682844307,
+          "native_mae_pp": 0.0017301670018482769,
+          "normalized_mae": 0.017436017603063427
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.00454217823952606,
+          "rmse_pp": 0.005203799520305746,
+          "endpoint_absolute_error_pp": 0.008558491692829759,
+          "native_mae_pp": 0.00454217823952606,
+          "normalized_mae": 0.04577448284242163
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.04790257400991941,
+          "rmse_pp": 0.05700913567067714,
+          "endpoint_absolute_error_pp": 0.05242564765341046,
+          "native_mae_pp": 0.04790257400991941,
+          "normalized_mae": 0.11317968859031459
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.047894671934626695,
+          "rmse_pp": 0.05856515453008856,
+          "endpoint_absolute_error_pp": 0.045671274238236546,
+          "native_mae_pp": 0.047894671934626695,
+          "normalized_mae": 0.11316101831132998
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.058630370638399945,
+          "rmse_pp": 0.07231091907196151,
+          "endpoint_absolute_error_pp": 0.07396573885852976,
+          "native_mae_pp": 0.058630370638399945,
+          "normalized_mae": 0.13852631571352994
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.0011709140028497973,
+          "rmse_pp": 0.0012955567050016562,
+          "endpoint_absolute_error_pp": 0.0019495910944679908,
+          "native_mae_pp": 0.0011709140028497973,
+          "normalized_mae": 0.011800061579924219
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.0020987388539850326,
+          "rmse_pp": 0.002361067188134584,
+          "endpoint_absolute_error_pp": 0.0036753021291380124,
+          "native_mae_pp": 0.0020987388539850326,
+          "normalized_mae": 0.02115035575364949
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.005930878611681896,
+          "rmse_pp": 0.00687710241841817,
+          "endpoint_absolute_error_pp": 0.011852106116686908,
+          "native_mae_pp": 0.005930878611681896,
+          "normalized_mae": 0.05976931924169612
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.026130226294519096,
+          "rmse_pp": 0.03080919967850532,
+          "endpoint_absolute_error_pp": 0.027031038685531777,
+          "native_mae_pp": 0.026130226294519096,
+          "normalized_mae": 0.061738036753426165
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.025963195100996986,
+          "rmse_pp": 0.03124022329754557,
+          "endpoint_absolute_error_pp": 0.026166400541437203,
+          "native_mae_pp": 0.025963195100996986,
+          "normalized_mae": 0.06134339118670179
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.027892296500895558,
+          "rmse_pp": 0.0340103584558233,
+          "endpoint_absolute_error_pp": 0.03125326745089134,
+          "native_mae_pp": 0.027892296500895558,
+          "normalized_mae": 0.06590129021848343
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.000340037671811128,
+          "rmse_pp": 0.00039188401239594007,
+          "endpoint_absolute_error_pp": 0.0005525754034180461,
+          "native_mae_pp": 0.000340037671811128,
+          "normalized_mae": 0.0034267806662997805
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.0005552957017969472,
+          "rmse_pp": 0.0006339913082387083,
+          "endpoint_absolute_error_pp": 0.0008947268081191317,
+          "native_mae_pp": 0.0005552957017969472,
+          "normalized_mae": 0.005596075766728837
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.0010864884620694173,
+          "rmse_pp": 0.0012544728670381485,
+          "endpoint_absolute_error_pp": 0.0016413390338405728,
+          "native_mae_pp": 0.0010864884620694173,
+          "normalized_mae": 0.010949250523175174
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.019049891594756865,
+          "rmse_pp": 0.022317301805361935,
+          "endpoint_absolute_error_pp": 0.020169455491853023,
+          "native_mae_pp": 0.019049891594756865,
+          "normalized_mae": 0.04500928901915308
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.019129312002719893,
+          "rmse_pp": 0.022801258525781826,
+          "endpoint_absolute_error_pp": 0.0189866349556112,
+          "native_mae_pp": 0.019129312002719893,
+          "normalized_mae": 0.04519693607626341
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.021040012382943327,
+          "rmse_pp": 0.02512954141305774,
+          "endpoint_absolute_error_pp": 0.02443782085623147,
+          "native_mae_pp": 0.021040012382943327,
+          "normalized_mae": 0.04971135891246223
+        }
+      ]
+    },
+    "Ridge": {
+      "score": 0.049154305553677995,
+      "aggregation": "Mean per-origin metrics within trial, equal trials/gases/horizons",
+      "reference_hz": 1,
+      "native_hz": 1,
+      "rows": [
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.0009242078552898002,
+          "rmse_pp": 0.0010246630162176506,
+          "endpoint_absolute_error_pp": 0.001530097812852295,
+          "native_mae_pp": 0.0009242078552898002,
+          "normalized_mae": 0.009313843355299166
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.0016666405602067552,
+          "rmse_pp": 0.00188267342698252,
+          "endpoint_absolute_error_pp": 0.003004367061063058,
+          "native_mae_pp": 0.0016666405602067552,
+          "normalized_mae": 0.016795820354163007
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.004599117166149968,
+          "rmse_pp": 0.005285499352789573,
+          "endpoint_absolute_error_pp": 0.008800143468677546,
+          "native_mae_pp": 0.004599117166149968,
+          "normalized_mae": 0.04634829342015975
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.050910799283762895,
+          "rmse_pp": 0.060623616976431774,
+          "endpoint_absolute_error_pp": 0.050003206656108794,
+          "native_mae_pp": 0.050910799283762895,
+          "normalized_mae": 0.12028723983865913
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.05020391489208929,
+          "rmse_pp": 0.06117126276794572,
+          "endpoint_absolute_error_pp": 0.04526254962434259,
+          "native_mae_pp": 0.05020391489208929,
+          "normalized_mae": 0.11861707999918149
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.06140276099970377,
+          "rmse_pp": 0.07504581578455034,
+          "endpoint_absolute_error_pp": 0.07911228898182894,
+          "native_mae_pp": 0.06140276099970377,
+          "normalized_mae": 0.14507665845039794
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.0010943492363891334,
+          "rmse_pp": 0.0012156426675105814,
+          "endpoint_absolute_error_pp": 0.0018224558680139478,
+          "native_mae_pp": 0.0010943492363891334,
+          "normalized_mae": 0.011028468656029322
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.0020083783317149688,
+          "rmse_pp": 0.00227771435907276,
+          "endpoint_absolute_error_pp": 0.00365119053479205,
+          "native_mae_pp": 0.0020083783317149688,
+          "normalized_mae": 0.020239734030289978
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.005699491234815499,
+          "rmse_pp": 0.006580848580580212,
+          "endpoint_absolute_error_pp": 0.011112193923577584,
+          "native_mae_pp": 0.005699491234815499,
+          "normalized_mae": 0.05743747822758634
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.025076172207849655,
+          "rmse_pp": 0.029813503002662046,
+          "endpoint_absolute_error_pp": 0.0247849904499936,
+          "native_mae_pp": 0.025076172207849655,
+          "normalized_mae": 0.05924761706821483
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.024829650868447295,
+          "rmse_pp": 0.03017479158393552,
+          "endpoint_absolute_error_pp": 0.02542472230695483,
+          "native_mae_pp": 0.024829650868447295,
+          "normalized_mae": 0.05866515967419988
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.02741964333755964,
+          "rmse_pp": 0.03360874133540763,
+          "endpoint_absolute_error_pp": 0.03198189489594917,
+          "native_mae_pp": 0.02741964333755964,
+          "normalized_mae": 0.0647845498565457
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.0003151672325648387,
+          "rmse_pp": 0.0003539108833808894,
+          "endpoint_absolute_error_pp": 0.0004923667340062529,
+          "native_mae_pp": 0.0003151672325648387,
+          "normalized_mae": 0.0031761450825492084
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.0005240030715820222,
+          "rmse_pp": 0.0005988928437052551,
+          "endpoint_absolute_error_pp": 0.0008850661995366849,
+          "native_mae_pp": 0.0005240030715820222,
+          "normalized_mae": 0.005280719589729322
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.001105117495158392,
+          "rmse_pp": 0.0012798555568070305,
+          "endpoint_absolute_error_pp": 0.0016971847064181508,
+          "native_mae_pp": 0.001105117495158392,
+          "normalized_mae": 0.011136987399742827
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.018610050359845847,
+          "rmse_pp": 0.021866125971308544,
+          "endpoint_absolute_error_pp": 0.019423190493141396,
+          "native_mae_pp": 0.018610050359845847,
+          "normalized_mae": 0.04397007359022644
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.018696863338599014,
+          "rmse_pp": 0.022367708639181638,
+          "endpoint_absolute_error_pp": 0.01861691603464078,
+          "native_mae_pp": 0.018696863338599014,
+          "normalized_mae": 0.04417518711708716
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.02082207807211096,
+          "rmse_pp": 0.02486591126918082,
+          "endpoint_absolute_error_pp": 0.02462908717809119,
+          "native_mae_pp": 0.02082207807211096,
+          "normalized_mae": 0.04919644425614241
+        }
+      ]
+    },
+    "Persistence": {
+      "score": 0.04935855818595237,
+      "aggregation": "Mean per-origin metrics within trial, equal trials/gases/horizons",
+      "reference_hz": 1,
+      "native_hz": 1,
+      "rows": [
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.0011120744469333905,
+          "rmse_pp": 0.001232737116657583,
+          "endpoint_absolute_error_pp": 0.001840455366452992,
+          "native_mae_pp": 0.0011120744469333905,
+          "normalized_mae": 0.01120709712526814
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.0020160866035395203,
+          "rmse_pp": 0.0022788130741178084,
+          "endpoint_absolute_error_pp": 0.0036335233518984896,
+          "native_mae_pp": 0.0020160866035395203,
+          "normalized_mae": 0.02031741529636343
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.005568658918081239,
+          "rmse_pp": 0.006395790163771852,
+          "endpoint_absolute_error_pp": 0.010704586477178684,
+          "native_mae_pp": 0.005568658918081239,
+          "normalized_mae": 0.05611899592201052
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 600,
+          "mae_pp": 0.04721282551576369,
+          "rmse_pp": 0.05624210608641062,
+          "endpoint_absolute_error_pp": 0.05228042468553523,
+          "native_mae_pp": 0.04721282551576369,
+          "normalized_mae": 0.11155001583498379
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 600,
+          "mae_pp": 0.047498850289868125,
+          "rmse_pp": 0.05811347608205214,
+          "endpoint_absolute_error_pp": 0.04592760949466408,
+          "native_mae_pp": 0.047498850289868125,
+          "normalized_mae": 0.11222580822258184
+        },
+        {
+          "trial": "PSI-100:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 600,
+          "mae_pp": 0.05841283732397982,
+          "rmse_pp": 0.0719846980452475,
+          "endpoint_absolute_error_pp": 0.07458084116507736,
+          "native_mae_pp": 0.05841283732397982,
+          "normalized_mae": 0.13801234849375194
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.0011140321265583706,
+          "rmse_pp": 0.0012361784991982083,
+          "endpoint_absolute_error_pp": 0.001850357173152475,
+          "native_mae_pp": 0.0011140321265583706,
+          "normalized_mae": 0.011226825935473079
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.002032295654934892,
+          "rmse_pp": 0.0023017648141804,
+          "endpoint_absolute_error_pp": 0.0036798958836555765,
+          "native_mae_pp": 0.002032295654934892,
+          "normalized_mae": 0.02048076444425305
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.005667006344625163,
+          "rmse_pp": 0.006521499086679252,
+          "endpoint_absolute_error_pp": 0.010903537976296035,
+          "native_mae_pp": 0.005667006344625163,
+          "normalized_mae": 0.05711010687176508
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 570,
+          "mae_pp": 0.025293565064711306,
+          "rmse_pp": 0.029954676919446973,
+          "endpoint_absolute_error_pp": 0.02574535019007793,
+          "native_mae_pp": 0.025293565064711306,
+          "normalized_mae": 0.0597612524281073
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 570,
+          "mae_pp": 0.025172579146675103,
+          "rmse_pp": 0.030491308687604284,
+          "endpoint_absolute_error_pp": 0.026148754873182873,
+          "native_mae_pp": 0.025172579146675103,
+          "normalized_mae": 0.05947539830001149
+        },
+        {
+          "trial": "PSI-98:S1:r2",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 570,
+          "mae_pp": 0.02768348871059157,
+          "rmse_pp": 0.03388663639155013,
+          "endpoint_absolute_error_pp": 0.03195418160789442,
+          "native_mae_pp": 0.02768348871059157,
+          "normalized_mae": 0.0654079388449864
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.0003601643593808304,
+          "rmse_pp": 0.00040368885463700984,
+          "endpoint_absolute_error_pp": 0.0005717816739538155,
+          "native_mae_pp": 0.0003601643593808304,
+          "normalized_mae": 0.0036296103806463167
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.0006193570065055902,
+          "rmse_pp": 0.0007082141625466348,
+          "endpoint_absolute_error_pp": 0.0010715879408262803,
+          "native_mae_pp": 0.0006193570065055902,
+          "normalized_mae": 0.006241663178453766
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "co2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.0014835292887774617,
+          "rmse_pp": 0.0017261192828348045,
+          "endpoint_absolute_error_pp": 0.0026005962163965102,
+          "native_mae_pp": 0.0014835292887774617,
+          "normalized_mae": 0.014950489037272901
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 5,
+          "origins": 930,
+          "mae_pp": 0.019073050565969942,
+          "rmse_pp": 0.022336710504802043,
+          "endpoint_absolute_error_pp": 0.020250042886241142,
+          "native_mae_pp": 0.019073050565969942,
+          "normalized_mae": 0.045064006854345515
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 10,
+          "origins": 930,
+          "mae_pp": 0.019179997179193085,
+          "rmse_pp": 0.022855637896168,
+          "endpoint_absolute_error_pp": 0.019052883989739255,
+          "native_mae_pp": 0.019179997179193085,
+          "normalized_mae": 0.04531669023578296
+        },
+        {
+          "trial": "PSI-99:2-9:r10",
+          "gas": "o2",
+          "horizon_s": 30,
+          "origins": 930,
+          "mae_pp": 0.021313538199624026,
+          "rmse_pp": 0.025427532512613562,
+          "endpoint_absolute_error_pp": 0.025089940688396234,
+          "native_mae_pp": 0.021313538199624026,
+          "normalized_mae": 0.050357619941085084
+        }
+      ]
+    }
+  },
+  "rnn_beats_persistence": true,
+  "rnn_beats_ridge": true,
+  "scope": "Retrospective held-out-trial demonstration, not a spacecraft safety forecast",
+  "metric_units": "percentage points; normalized MAE uses development-only raw gas scale",
+  "limitations": [
+    "Three independent final trials only; overlapping windows are correlated.",
+    "No confidence intervals or causal claims. No transfer to other apparatus or campaigns established.",
+    "Negative instrument baselines and negative estimates remain visible, without physical validity claims."
+  ],
+  "recovery": {
+    "status": "reproduction_checked",
+    "original_run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+    "expected": {
+      "model.json": "e9466da8146a3e1a72ed4be4e00c926d8815a5accfefea41e8550d49149b15cd",
+      "parity-vectors.json": "0660e4d51238c41222dbc20eb6a819029769208496db18d9cd8b66c6f6d99e1f",
+      "recurrent-choice.json": "4c6a9a4caa2f05ffb95c4f41aaf233c99321134645f2a9d4b87b5e8448b2a767",
+      "baseline-choice.json": "a226aaf73beec283371dd58db56fbf08b772cb2872fcc05cf7c6cb30f123eab3"
+    },
+    "observed": {
+      "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+      "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+      "recurrent-choice.json": "4c6a9a4caa2f05ffb95c4f41aaf233c99321134645f2a9d4b87b5e8448b2a767",
+      "baseline-choice.json": "a226aaf73beec283371dd58db56fbf08b772cb2872fcc05cf7c6cb30f123eab3"
+    },
+    "exact_reproduction": false,
+    "selection_source": "Saved Colab cell 7 output, observed before final-data access",
+    "limitations": [
+      "Original detailed fold checkpoints were lost with the runtime. The selected configuration is reproduced without changing its settings."
+    ]
+  },
+  "refit_freeze": {
+    "status": "new_refit_frozen_before_final_evaluation",
+    "source_run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+    "model_version": "forecast-5b9ca5945d8b630c",
+    "model_sha256": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+    "original_model_sha256": "e9466da8146a3e1a72ed4be4e00c926d8815a5accfefea41e8550d49149b15cd",
+    "selected_configuration_unchanged": true,
+    "original_baseline_choice_hash_unchanged": true,
+    "exact_original_neural_reproduction": false,
+    "reason": "The free runtime reset. The current artifact is a new refit of the preselected configuration, not a bitwise copy of the lost model. The cause of the byte difference was not established."
+  }
+}

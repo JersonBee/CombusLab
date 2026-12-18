@@ -1,0 +1,10 @@
+{
+  "run_hash": "4dbc17d350706a6ec5d6c16f84fccd6e9df3db243e06846e4373089d75fae374",
+  "candidate": "LSTM-30s-1Hz",
+  "kind": "LSTM",
+  "history_s": 30,
+  "hz": 1,
+  "epochs": 4,
+  "seed": 7,
+  "selection_rule": "Two-percent margin then stability, latency, memory, coverage"
+}
