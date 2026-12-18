@@ -30,6 +30,13 @@ export function parseChatRequest(value: unknown): ChatRequest | undefined {
   const request = record(value)
   if (typeof request.message !== 'string' || !request.message.trim() || request.message.length > 1200) return
   const raw = record(request.context)
+  const forecast = record(raw.forecast)
+  const forecastKeys = ['trial', 'origin_s', 'horizon_s', 'model_version', 'channel']
+  if ('forecast' in raw && (Object.keys(forecast).length !== forecastKeys.length ||
+      Object.keys(forecast).some(key => !forecastKeys.includes(key)) || !matching(forecast.trial, trial) ||
+      !Number.isSafeInteger(forecast.origin_s) || (forecast.origin_s as number) < 0 ||
+      ![5, 10, 30].includes(forecast.horizon_s as number) || typeof forecast.model_version !== 'string' ||
+      !/^forecast-[a-f0-9]{16}$/.test(forecast.model_version) || !['o2', 'co2'].includes(forecast.channel as string))) return
   const chart = record(raw.chart)
   const from = chart.from
   const to = chart.to
@@ -62,6 +69,7 @@ export function parseChatRequest(value: unknown): ChatRequest | undefined {
     message: request.message.trim(),
     context: {
       currentPage: text(raw.currentPage, 60),
+      ...('forecast' in raw ? { forecast: forecast as ChatContext['forecast'] } : {}),
       experimentId: matching(raw.experimentId, trial),
       investigationId: matching(raw.investigationId, investigation),
       datasetId: matching(raw.datasetId, id),

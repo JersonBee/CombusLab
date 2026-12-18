@@ -4,6 +4,12 @@
   "buildCommand": "npm run build --prefix Changeme_Nasa/dashboard",
   "installCommand": "npm ci --prefix Changeme_Nasa && npm ci --prefix Changeme_Nasa/dashboard",
   "outputDirectory": "Changeme_Nasa/dashboard/dist",
+  "functions": {
+    "api/forecast.mjs": {
+      "includeFiles": "Changeme_Nasa/server/modules/forecast/artifacts/**",
+      "maxDuration": 15
+    }
+  },
   "routes": [
     { "src": "/(.*)", "headers": {
       "X-Content-Type-Options": "nosniff",

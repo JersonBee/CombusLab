@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { answerChat, emptyReply, parseChatRequest, jsonRequestError, createAdmission, readJsonBody } from './generated/assistant-evidence.mjs'
+import { answerChat, emptyReply, parseChatRequest, jsonRequestError, createAdmission, readJsonBody, createEvidenceReader } from './generated/assistant-evidence.mjs'
 import { readSnapshot } from './db.mjs'
 import { readEvidence, readInventory } from './modules/catalog.mjs'
 import { findExperiment, readConditions } from './modules/experiments.mjs'
@@ -19,6 +19,11 @@ function allowedOrigins() {
 }
 
 function readLocalEvidence(endpoint, params) {
+  if (endpoint === 'forecast') {
+    // Fixed server-owned destination; never accept a model URL from chat input.
+    const origin = process.env.NODE_ENV === 'production' ? 'https://combuslab.vercel.app' : 'http://127.0.0.1:8787'
+    return createEvidenceReader(origin)(endpoint, params)
+  }
   if (endpoint === 'catalog' && params.view === 'test-days') {
     return params.investigation_id === cldFlame.investigation_id ? cldFlame : null
   }

@@ -16,6 +16,13 @@ export type ChatContext = {
   activeFilters?: Record<string, string>
   chart?: ChartContext
   scenario?: Scenario
+  forecast?: {
+    trial: string
+    origin_s: number
+    horizon_s: 5 | 10 | 30
+    model_version: string
+    channel: 'o2' | 'co2'
+  }
 }
 
 export type Citation = {

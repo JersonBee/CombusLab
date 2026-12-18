@@ -1,0 +1,44 @@
+{
+  "observed_on": "2026-12-18",
+  "project_id": "lrgobqqrblpbdodgkvmb",
+  "function": "chart-assistant",
+  "version": 12,
+  "verify_jwt": false,
+  "bundle_sha256": "0339d47a9587d8c452fc0e5663ba11f558a36c16a662ccb0aece58a3b13dd4a3",
+  "checks": [
+    {
+      "name": "existing measured chart",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "evidence": 2,
+      "answer": "The available evidence supports the following.",
+      "provider": "groq",
+      "elapsed_ms": 13458
+    },
+    {
+      "name": "forecast requires generation",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "evidence": 0,
+      "answer": "I found insufficient evidence in CombusLab to answer this question confidently. Generate a forecast first. I explain the applied window, not unsubmitted parameter changes.",
+      "elapsed_ms": 5338
+    },
+    {
+      "name": "unsupported forecast variable",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "evidence": 0,
+      "answer": "I found insufficient evidence in CombusLab to answer this question confidently. Forecast Lab models only O₂ and CO₂ interval means. It does not forecast temperature, pressure, flame spread or other unmodeled measurements.",
+      "elapsed_ms": 5326
+    },
+    {
+      "name": "reject client arrays",
+      "http_status": 400,
+      "status": "ERROR",
+      "evidence": 0,
+      "answer": "I could not process your question. Please try again.",
+      "elapsed_ms": 5326
+    }
+  ],
+  "limitation": "Canonical live forecast explanations remain pending the forecast API production release. Existing measured-chart evidence, no-generation guidance, unsupported-variable refusal and input rejection were verified against the deployed Edge Function."
+}

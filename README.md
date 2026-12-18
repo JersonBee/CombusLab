@@ -136,9 +136,10 @@ flowchart LR
 | Layer | Stack |
 | --- | --- |
 | Front end | React, TypeScript, Vite, React Router, Tailwind CSS, Chart.js, Lucide |
-| API and hosting | Node.js 24, Vercel Functions |
+| API and hosting | Node.js 24 locally, Node.js 26 on Vercel Functions |
 | Storage and AI | Supabase PostgreSQL, Supabase Edge Functions running Deno, Groq, Cloudflare Workers AI, Pollinations AI |
 | Dataset preparation | Python, pandas, NumPy, DuckDB, PyArrow, Pint, Pandera |
+| Forecast training and inference | Google Colab, PyTorch, scikit-learn Ridge; portable Node.js recurrent inference |
 | Quality and observability | Vitest, Playwright, GitHub Actions, Husky, Python test suites, Sentry |
 
 ### AI tools used
@@ -152,7 +153,7 @@ flowchart LR
 
 The [software and scientific data quality guide](Changeme_Nasa/docs/quality.md) documents functional coverage, source-specific contracts, original-source reconciliation and the release audit. GitHub Actions checks the small NASA source pipeline and ACME snapshot alongside the dashboard suite.
 
-Forecast Lab is under development. Its [scientific protocol](forecast/README.md) documents held-out SAFFIRE trials, causal temporal preparation, baseline comparisons and regression tests. Stage 0 validates data readiness; predictive accuracy and production inference remain subject to later acceptance checks.
+Forecast Lab is under development. A small LSTM trained in Colab now has a verified release, compared with Ridge and persistence on three held-out SAFFIRE trials. Its improvement is small and descriptive, without a claim of statistical significance or transfer to other experiments. Python/Node parity, actual-release HTTP contracts and Vercel preview compatibility have passed; browser and production acceptance are still being completed. The [scientific protocol](forecast/README.md), [training record](forecast/TRAINING.md) and [serving guide](forecast/SERVING.md) document data separation, the replacement refit after a Colab runtime reset, model limitations and remaining release checks.
 
 - **Data preparation.** The pipeline checks source versions and hashes, units, unique trial and timestamp keys, and clock alignment before exporting the synchronized table.
 - **API and evidence.** The Vitest suite covers export semantics, chart interpretation, comparisons, citations, conversation follow-ups, and cache fallback. Husky runs it before commits.

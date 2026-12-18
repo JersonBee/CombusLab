@@ -1,0 +1,122 @@
+{
+  "observed_on": "2026-12-18",
+  "status": "trained_release_preview_screening_passed",
+  "deployment_id": "dpl_3XV1kqHBMLQJChbujZ5hpkMfQHus",
+  "preview_url": "https://combuslab-n99r227rt-jerson-bee.vercel.app",
+  "target": null,
+  "production_aliases_changed": false,
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "node": "v26.15.1",
+  "options_http_status": 200,
+  "cold": {
+    "status": "verified_handler_passed",
+    "cold": true,
+    "model_version": "forecast-5b9ca5945d8b630c",
+    "elapsed_ms": 70.14488200000005,
+    "rss_mb": 82.52734375,
+    "node": "v26.15.1",
+    "parity": {
+      "cases": 3,
+      "maximum_absolute_error": 2.34269103671636e-7,
+      "absolute_tolerance": 0.00001,
+      "relative_tolerance": 0.00001
+    },
+    "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured.",
+    "connector_inclusive_ms": 7039,
+    "http_status": 200
+  },
+  "warm": [
+    {
+      "http_status": 200,
+      "connector_inclusive_ms": 2953,
+      "status": "verified_handler_passed",
+      "cold": false,
+      "model_version": "forecast-5b9ca5945d8b630c",
+      "elapsed_ms": 6.2139709999974,
+      "rss_mb": 83.15234375,
+      "node": "v26.15.1",
+      "parity": {
+        "cases": 3,
+        "maximum_absolute_error": 2.34269103671636e-7,
+        "absolute_tolerance": 0.00001,
+        "relative_tolerance": 0.00001
+      },
+      "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured."
+    },
+    {
+      "http_status": 200,
+      "connector_inclusive_ms": 2053,
+      "status": "verified_handler_passed",
+      "cold": false,
+      "model_version": "forecast-5b9ca5945d8b630c",
+      "elapsed_ms": 4.05976599999849,
+      "rss_mb": 83.27734375,
+      "node": "v26.15.1",
+      "parity": {
+        "cases": 3,
+        "maximum_absolute_error": 2.34269103671636e-7,
+        "absolute_tolerance": 0.00001,
+        "relative_tolerance": 0.00001
+      },
+      "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured."
+    },
+    {
+      "http_status": 200,
+      "connector_inclusive_ms": 1520,
+      "status": "verified_handler_passed",
+      "cold": false,
+      "model_version": "forecast-5b9ca5945d8b630c",
+      "elapsed_ms": 3.430519000001368,
+      "rss_mb": 83.40234375,
+      "node": "v26.15.1",
+      "parity": {
+        "cases": 3,
+        "maximum_absolute_error": 2.34269103671636e-7,
+        "absolute_tolerance": 0.00001,
+        "relative_tolerance": 0.00001
+      },
+      "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured."
+    },
+    {
+      "http_status": 200,
+      "connector_inclusive_ms": 1938,
+      "status": "verified_handler_passed",
+      "cold": false,
+      "model_version": "forecast-5b9ca5945d8b630c",
+      "elapsed_ms": 4.127100000001519,
+      "rss_mb": 75.89453125,
+      "node": "v26.15.1",
+      "parity": {
+        "cases": 3,
+        "maximum_absolute_error": 2.34269103671636e-7,
+        "absolute_tolerance": 0.00001,
+        "relative_tolerance": 0.00001
+      },
+      "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured."
+    },
+    {
+      "http_status": 200,
+      "connector_inclusive_ms": 2159,
+      "status": "verified_handler_passed",
+      "cold": false,
+      "model_version": "forecast-5b9ca5945d8b630c",
+      "elapsed_ms": 12.266513000002305,
+      "rss_mb": 76.51953125,
+      "node": "v26.15.1",
+      "parity": {
+        "cases": 3,
+        "maximum_absolute_error": 2.34269103671636e-7,
+        "absolute_tolerance": 0.00001,
+        "relative_tolerance": 0.00001
+      },
+      "scope": "Preview-only in-process GET options plus POST generation through the unchanged forecast handler; external POST transport not measured."
+    }
+  ],
+  "limitations": [
+    "One cold and five warm diagnostic observations do not establish a deployment p95 SLA.",
+    "The preview-only GET probe invokes the unchanged real handler with GET options and POST generation in-process. External POST transport was tested locally; production external POST is still pending publication.",
+    "Connector-inclusive timings include MCP routing and deployment protection. They are not browser-to-API latency.",
+    "Model artifact hashes and PyTorch numerical parity were verified before canonical inference. No synthetic model or numerical fallback was used.",
+    "Timing headers were added after this preview. Production acceptance uses the same scientific engine and independently verifies the public HTTP handler through forecast/check_production.mjs."
+  ]
+}

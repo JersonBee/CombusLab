@@ -40,6 +40,7 @@ jobs:
             Changeme_Nasa/dashboard/package-lock.json
       - run: npm ci --prefix Changeme_Nasa
       - run: npm ci --prefix Changeme_Nasa/dashboard
+      - run: node forecast/check_release.mjs Changeme_Nasa/server/modules/forecast/artifacts
       - run: npm audit --omit=dev --audit-level=low --prefix Changeme_Nasa
       - run: npm audit --omit=dev --audit-level=low --prefix Changeme_Nasa/dashboard
       - run: npx playwright install --with-deps chromium

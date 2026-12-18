@@ -6,6 +6,7 @@ import { compareConditions, overlayLimitation, type ComparisonSeries } from '../
 import { chartObservations, summarizeChart, type Series } from './evidence.ts'
 import { hasSafeSource, type Citation, type EvidenceCard } from './chatContract.ts'
 import type { ChatRequest } from './chatRequest.ts'
+import { forecastEvidence } from './forecastEvidence.ts'
 
 const library = nasaResearch.map(study => ({
   ...study, id: study.title.toLowerCase().split(' and ')[0],
@@ -39,9 +40,15 @@ type Detail = { conditions: { field: string; unit: string | null; value: number 
 export function createEvidenceReader(origin: string): Get {
   return async (endpoint, params) => {
     const url = new URL('/api/' + endpoint, origin)
-    url.search = new URLSearchParams(params).toString()
-    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500) })
-    if (response.status === 404) return null
+    if (endpoint !== 'forecast') url.search = new URLSearchParams(params).toString()
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(endpoint === 'forecast' ? 10000 : 4500),
+      ...(endpoint === 'forecast' ? { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trial: params.trial, origin_s: Number(params.origin_s),
+          horizon_s: Number(params.horizon_s), model_version: params.model_version }) } : {}) })
+    if (response.status === 404 || endpoint === 'forecast' && [409, 422].includes(response.status)) {
+      await response.body?.cancel()
+      return null
+    }
     if (!response.ok) throw new Error('Evidence unavailable')
     return await response.json()
   }
@@ -103,8 +110,24 @@ export async function retrieve(request: ChatRequest, get: Get) {
   const subjects: string[] = []
   let missing = ''
   const scoped = topicPattern.test(query) || explicit.studies.length || explicit.trials.length || chartAsked || datasetAsked ||
-    researchAsked || modelAsked || compareAsked || followUp || unsupportedMetric.test(query) || (referential && (historySubjects.length || context.experimentId || context.investigationId))
+    researchAsked || modelAsked || compareAsked || followUp || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse)\b/.test(query) || unsupportedMetric.test(query) || (referential && (historySubjects.length || context.experimentId || context.investigationId))
   if (unrelatedPattern.test(query) || !scoped) return { status: 'OUT_OF_SCOPE' as const, cards, subjects, missing }
+
+  const forecastAsked = context.currentPage === '/forecast-lab' && !explicit.studies.length &&
+    (!explicit.trials.length || explicit.trials.every(id => id === context.forecast?.trial)) &&
+    (chartAsked || modelAsked || compareAsked || referential || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse|oxygen|o2|co2|carbon dioxide)\b/.test(query))
+  if (forecastAsked) {
+    if (unsupportedMetric.test(query)) return { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
+      missing: 'Forecast Lab models only O₂ and CO₂ interval means. It does not forecast temperature, pressure, flame spread or other unmodeled measurements.' }
+    if (!context.forecast) return { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
+      missing: 'Generate a forecast first. I explain the applied window, not unsubmitted parameter changes.' }
+    const selected = context.forecast
+    const value = await get<unknown>('forecast', { trial: selected.trial, origin_s: String(selected.origin_s),
+      horizon_s: String(selected.horizon_s), model_version: selected.model_version })
+    const verified = forecastEvidence(value, selected)
+    return verified ?? { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
+      missing: 'The applied forecast could not be reverified against its canonical measurements and model version. Generate it again before requesting an explanation.' }
+  }
 
   function add(kind: EvidenceCard['kind'], value: string, sources: Source[]) {
     if (!sources.length || cards.length >= 10) return

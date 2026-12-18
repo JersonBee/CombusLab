@@ -41,4 +41,5 @@ export async function answerChat(input: ChatRequest, get: Reader, select: Select
 }
 
 export { parseChatRequest } from './chatRequest.ts'
+export { createEvidenceReader } from './retrieval.ts'
 export { createAdmission, jsonRequestError, readJsonBody } from '../_shared/requestSecurity.ts'
