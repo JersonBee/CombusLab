@@ -1,0 +1,43 @@
+{
+  "stage": 0,
+  "scope": "Scientific protocol, frozen data partition and regression contracts; no model training",
+  "source_snapshot_sha256": "f1143b338ff3db1d7c4d3387513d20e4cacc127580a7a90501ef592b5a7f3a9b",
+  "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+  "gas_rows": 225300,
+  "trial_count": 13,
+  "development_trial_count": 10,
+  "final_trial_count": 3,
+  "common_selection_origins": 6265,
+  "development_common_selection_origins": 4165,
+  "source_gaps_above_50ms": 0,
+  "local": {
+    "command": "python -m quality.check_fast",
+    "python": "3.12.14",
+    "tests_run": 36,
+    "forecast_regressions": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "colab": {
+    "verification_method": "Observed notebook output after uploading the explicit archive, verifying SHA-256 and executing its validation runner",
+    "notebook_url": "https://colab.research.google.com/drive/1sjru_KCrPXiDHXr6u5Qz82pG_TfCo-8x",
+    "uploaded_archive_sha256": "d239c50a638d17cf028d8576c3987bd4195b8bfbc2efd2eb5e1bd0fa4da09bf6",
+    "status": "COMBUSLAB_STAGE0_COLAB_OK",
+    "python": "3.13.18",
+    "platform": "Linux",
+    "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+    "common_window_checks": 25060,
+    "tests_run": 14,
+    "failures": 0,
+    "errors": 0,
+    "models_trained": false
+  },
+  "limitations": [
+    "Correlated temporal windows are not independent experiments.",
+    "One final trial per campaign provides limited generalization evidence.",
+    "Colab access is verified through its notebook UI, not a CLI or MCP session.",
+    "Colab disconnected during preparation; files remain reproducible locally and must be uploaded again after runtime loss.",
+    "Model accuracy, exported-model parity and Vercel inference performance are not yet established."
+  ]
+}

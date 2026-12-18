@@ -152,6 +152,8 @@ flowchart LR
 
 The [software and scientific data quality guide](Changeme_Nasa/docs/quality.md) documents functional coverage, source-specific contracts, original-source reconciliation and the release audit. GitHub Actions checks the small NASA source pipeline and ACME snapshot alongside the dashboard suite.
 
+Forecast Lab is under development. Its [scientific protocol](forecast/README.md) documents held-out SAFFIRE trials, causal temporal preparation, baseline comparisons and regression tests. Stage 0 validates data readiness; predictive accuracy and production inference remain subject to later acceptance checks.
+
 - **Data preparation.** The pipeline checks source versions and hashes, units, unique trial and timestamp keys, and clock alignment before exporting the synchronized table.
 - **API and evidence.** The Vitest suite covers export semantics, chart interpretation, comparisons, citations, conversation follow-ups, and cache fallback. Husky runs it before commits.
 - **Chart fidelity.** The [developer guide](Changeme_Nasa/README.md#testing-and-error-monitoring) shows how to compare an API window with the reference DuckDB file, including timestamps, units, readings, and null positions.
