@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+.data-journey { display: grid; gap: 28px; }
+.data-journey > li { position: relative; border: 1px solid #58E0ED65; }
+.data-journey > li:not(:last-child)::after {
+  content: "↓"; position: absolute; bottom: -26px; left: 50%; color: #58E0ED;
+}
+@media (min-width: 1280px) {
+  .data-journey { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
+  .data-journey > li:not(:last-child)::after { content: "→"; left: auto; right: -22px; top: 45%; bottom: auto; }
+}
+
 @theme {
   --color-canvas: #080F1F;
   --color-surface: #111C30;

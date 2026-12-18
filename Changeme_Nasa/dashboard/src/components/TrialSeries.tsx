@@ -1,5 +1,7 @@
 import { useAssistantContext } from '../assistantContext'
 import { useId, useState } from 'react'
+import { useAppliedFilters } from '../appliedFilters'
+import { PendingChanges } from './AppliedParameters'
 import { Link } from 'react-router-dom'
 import type { ChartOptions } from 'chart.js'
 import { Line } from 'react-chartjs-2'
@@ -18,21 +20,27 @@ type Channel = typeof channels[number]['name']
 
 export function TrialSeries({ id, showAssistant = false }: { id: string; showAssistant?: boolean }) {
   const errorId = useId()
-  const [draft, setDraft] = useState(defaultSeriesWindow)
-  const [interval, setInterval] = useState(draft)
-  const [preferredChannel, setPreferredChannel] = useState<Channel>('o2')
+  const defaults = { ...defaultSeriesWindow, channel: 'o2' }
+  const { draft, setDraft, applied, apply, pending } = useAppliedFilters(defaults)
+  const selection = isSeriesWindowValid(applied) && ['o2', 'co2'].includes(applied.channel) ? applied : defaults
+  const interval = { from_s: selection.from_s, to_s: selection.to_s }
+  const [revision, setRevision] = useState(0)
+  function resetChart() {
+    apply(defaults)
+    setRevision(value => value + 1)
+  }
   const params = new URLSearchParams({ experiment_id: id, ...interval })
   const series = useReading<Series>('/api/series?' + params)
   const data = series.data
   const available = channels.flatMap(channel => {
     const unit = data?.units.find(item => item.channel === channel.name)?.unit
-    return unit && data?.rows.some(row => Number.isFinite(row[channel.name])) ? [{ ...channel, unit }] : []
+    return unit ? [{ ...channel, unit }] : []
   })
-  const selected = available.find(channel => channel.name === preferredChannel) ?? available[0]
+  const selected = available.find(channel => channel.name === selection.channel)
   const invalidInterval = !isSeriesWindowValid(draft)
   useAssistantContext({
     experimentId: id,
-    chart: selected ? { kind: 'gas', channel: selected.name, from: Number(interval.from_s), to: Number(interval.to_s) } : undefined,
+    chart: { kind: 'gas', channel: selection.channel as Channel, from: Number(interval.from_s), to: Number(interval.to_s) },
   })
 
   return (
@@ -40,13 +48,12 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
       <h2 className="svg-section-heading">Synchronized measurements</h2>
       <form className="series-window" onSubmit={event => {
         event.preventDefault()
-        if (!invalidInterval) setInterval(draft)
+        if (!invalidInterval) apply(draft)
       }}>
         <label className="series-window-channel flex flex-col">Channel
-          <select className="svg-input p-2" value={selected?.name ?? ''} disabled={!selected}
-            onChange={event => setPreferredChannel(event.target.value as Channel)}>
-            {!selected && <option value="">No channel available</option>}
-            {available.map(channel => <option key={channel.name} value={channel.name}>{channel.label}</option>)}
+          <select className="svg-input p-2" value={draft.channel}
+            onChange={event => setDraft({ ...draft, channel: event.target.value })}>
+            {channels.map(channel => <option key={channel.name} value={channel.name}>{channel.label}</option>)}
           </select>
         </label>
         {(['from_s', 'to_s'] as const).map(field => (
@@ -56,14 +63,17 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
               onChange={event => setDraft({ ...draft, [field]: event.target.value })} />
           </label>
         ))}
-        <button className="svg-input px-3 py-2" type="submit">Apply time window</button>
+        <button className="svg-input px-3 py-2" type="submit">Apply chart parameters</button>
+        <button className="svg-input px-3 py-2" type="button" onClick={resetChart}>Reset chart</button>
       </form>
       <p className="series-window-note" id={errorId} role={invalidInterval ? 'alert' : undefined}>
         {invalidInterval ? 'Use an ascending time window of up to 60 seconds.' : 'Up to 60 seconds per window.'}
       </p>
+      <PendingChanges pending={pending} />
+      <p className="text-sm">Applied chart · {selection.channel.toUpperCase()} · {interval.from_s}–{interval.to_s} s</p>
       {!data ? <RequestStatus {...series} /> : (
         <>
-          {selected ? (
+          {selected && data.rows.some(row => Number.isFinite(row[selected.name])) ? (
             <SeriesChart label={selected.label} unit={selected.unit} color={selected.color}
               points={data.rows.map(row => ({ x: row.time_s, y: row[selected.name] }))} />
           ) : (
@@ -78,10 +88,10 @@ export function TrialSeries({ id, showAssistant = false }: { id: string; showAss
               experiment_id: id, channel: selected.name, ...interval,
             })}>Export in Data Lab</Link>}
           </div>
-          {showAssistant && !data.truncated && selected && (
-            <ChartAssistant key={params.toString() + selected.name} id={id}
+          {showAssistant && !data.truncated && selected && data.rows.some(row => Number.isFinite(row[selected.name])) && (
+            <ChartAssistant key={params.toString() + selected.name + revision} id={id}
               from={Number(interval.from_s)} to={Number(interval.to_s)} channel={selected.name}
-              series={data} availableChannels={available.map(channel => channel.name)} onSelectChannel={setPreferredChannel} />
+              series={data} availableChannels={available.map(channel => channel.name)} onSelectChannel={channel => setDraft({ ...draft, channel })} />
           )}
         </>
       )}

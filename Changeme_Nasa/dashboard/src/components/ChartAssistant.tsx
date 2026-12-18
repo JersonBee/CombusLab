@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { chartObservations, summarizeChart, type Series } from '../../../../supabase/functions/chart-assistant/evidence'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -58,9 +58,23 @@ export function ChartAssistant({ id, from, to, channel, series, availableChannel
   const [busy, setBusy] = useState(false)
   const [turns, setTurns] = useState<Array<{ question: string; channel: Channel; reply: Answer }>>([])
 
+  const request = useRef<AbortController | null>(null)
+  useEffect(() => () => request.current?.abort(), [])
+
+  function clearConversation() {
+    const pending = request.current
+    request.current = null
+    pending?.abort()
+    setBusy(false)
+    setTurns([])
+    setQuestion('')
+  }
+
   async function ask(input: string) {
     const prompt = input.trim()
-    if (!prompt || busy) return
+    if (!prompt || request.current) return
+    const controller = new AbortController()
+    request.current = controller
     setBusy(true)
     let reply: Answer
     try {
@@ -69,7 +83,7 @@ export function ChartAssistant({ id, from, to, channel, series, availableChannel
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(key ? { apikey: key } : {}) },
         body: JSON.stringify({ experiment_id: id, from_s: from, to_s: to, channel, question: prompt }),
-        signal: AbortSignal.timeout(26000),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(26000)]),
       })
       if (!response.ok) throw new Error('Assistant request failed')
       reply = await response.json()
@@ -82,16 +96,24 @@ export function ChartAssistant({ id, from, to, channel, series, availableChannel
         ? { answer: Object.values(chartObservations(summary.evidence)).join('\n\n'),
             evidence: summary.evidence, sources: [series.source], fallback: true, fallback_reason: 'unavailable' }
         : { answer: null, reason: 'This window has insufficient evidence for a summary.', sources: [series.source] }
-    } finally {
+    }
+    if (request.current === controller && !controller.signal.aborted) {
+      request.current = null
+      setBusy(false)
+      setTurns(previous => [...previous, { question: prompt, channel, reply }].slice(-5))
+      setQuestion('')
+    } else if (request.current === controller) {
+      request.current = null
       setBusy(false)
     }
-    setTurns(previous => [...previous, { question: prompt, channel, reply }].slice(-5))
-    setQuestion('')
   }
 
   return (
     <section id="chart-assistant" tabIndex={-1} className="svg-subpanel p-4 space-y-3" aria-label="Chart assistant">
-      <h4 className="svg-section-heading">Chart assistant</h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="svg-section-heading">Chart assistant</h4>
+        <button type="button" className="svg-input px-3 py-2" onClick={clearConversation}>Clear conversation</button>
+      </div>
       <p>Active chart · {id} · {channelLabels[channel]} · {from}–{to} s</p>
       <ul aria-live="polite" className="space-y-3">
         {turns.map(({ question: prompt, channel: selected, reply }, index) => (
@@ -111,7 +133,7 @@ export function ChartAssistant({ id, from, to, channel, series, availableChannel
               availableChannels.includes(reply.suggested_channel) && (
                 <button className="svg-input p-2" type="button" disabled={busy}
                   onClick={() => onSelectChannel(reply.suggested_channel!)}>
-                  Plot {channelLabels[reply.suggested_channel]}
+                  Choose {channelLabels[reply.suggested_channel]} in chart settings
                 </button>
               )}
           </li>

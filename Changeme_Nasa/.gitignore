@@ -11,3 +11,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+/dashboard/test-results/
+/dashboard/playwright-report/

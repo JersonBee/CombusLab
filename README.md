@@ -85,12 +85,18 @@ The chat is public. Minimizing it keeps the draft and conversation in the browse
 
 ## How to interpret the results
 
+Edit the controls, then press **Apply** to update a chart or evaluation. Pending changes are marked explicitly; the applied selection stays visible beside the results. Scenario presets follow the same rule. URLs preserve applied selections for sharing and browser navigation.
+
+Use **Clear filters** to restore a search, **Reset chart** to return to the default channel and 0–60 second window, and **Reset evaluation** to restore the spacecraft scenario. Chart resets keep the selected trial or comparison pair. Conversation controls clear chat history separately, and Flight Notebook observations survive chart resets. Resources includes a **From NASA files to your chart** flowchart, linked directly from Dashboard.
+
 | What the app shows | What to check before drawing a conclusion |
 | --- | --- |
 | A gas-series overlay | Both trials must have readings in compatible units and time references. Each zero is the first calibrated record of its own trial. |
 | A scenario ranking | Each selected criterion has equal weight. Missing criteria stay in the denominator, so a score describes how much documented evidence matches the scenario. |
 | Flame-front images alongside gas charts | NASA's published composites and the gas traces use separate time references. The images illustrate the progression of the front and the gas charts show measured concentrations. |
 | Blank or unavailable values | A blank means a usable value is missing. Check the source and coverage before using the data in a calculation or model. |
+
+Equal ranking weights provide a reproducible baseline because scenario-specific priorities have not been validated. Two matches across four selected criteria yield 50% relevance. Oxygen uses ±2 percentage points and airflow ±2 cm/s; small changes inside a tolerance can keep the same score. The catalog coverage chart counts available trials independently of scenario matches. Lunar and Martian gravity differ from the microgravity experiments, and total pressure is unavailable in the integrated catalog. The interface and copilot expose these limits.
 
 ## Data and NASA sources
 
@@ -133,7 +139,7 @@ flowchart LR
 | API and hosting | Node.js 24, Vercel Functions |
 | Storage and AI | Supabase PostgreSQL, Supabase Edge Functions running Deno, Groq, Cloudflare Workers AI, Pollinations AI |
 | Dataset preparation | Python, pandas, NumPy, DuckDB, PyArrow, Pint, Pandera |
-| Quality and observability | Vitest, Husky, Python test suites, Sentry |
+| Quality and observability | Vitest, Playwright, GitHub Actions, Husky, Python test suites, Sentry |
 
 ### AI tools used
 
@@ -149,6 +155,8 @@ flowchart LR
 - **Chart fidelity.** The [developer guide](Changeme_Nasa/README.md#testing-and-error-monitoring) shows how to compare an API window with the reference DuckDB file, including timestamps, units, readings, and null positions.
 
 ## Run locally
+
+Playwright covers applied filters, ranking calculations and rendered chart pixels, resets, exports, copilot context, stale requests, mobile navigation and Notebook notes. Deterministic fixtures exercise behavior independently of NASA availability and AI quotas. GitHub Actions runs the unit and browser suites and production build on pushes to `main` and pull requests.
 
 Use Node.js 24. From the repository root, install both packages.
 
@@ -170,3 +178,5 @@ Open `http://localhost:5173`. Vite forwards `/api` requests to port `8787`. The 
 npm test --prefix Changeme_Nasa
 npm run build --prefix Changeme_Nasa/dashboard
 ```
+
+For the complete local quality check, install the Playwright browser once (`npx playwright install chromium` from `Changeme_Nasa/dashboard`; Windows uses the installed Microsoft Edge), then run `npm run test:quality --prefix Changeme_Nasa/dashboard`.

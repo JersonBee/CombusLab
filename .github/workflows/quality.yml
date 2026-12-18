@@ -1,0 +1,39 @@
+name: Dashboard quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            Changeme_Nasa/package-lock.json
+            Changeme_Nasa/dashboard/package-lock.json
+      - run: npm ci --prefix Changeme_Nasa
+      - run: npm ci --prefix Changeme_Nasa/dashboard
+      - run: npx playwright install --with-deps chromium
+        working-directory: Changeme_Nasa/dashboard
+      - run: npm run test:quality
+        working-directory: Changeme_Nasa/dashboard
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-regression-evidence
+          path: Changeme_Nasa/dashboard/test-results/
+          retention-days: 7

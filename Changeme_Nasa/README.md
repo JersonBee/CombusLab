@@ -36,6 +36,10 @@ The bundled CLD Flame table comes from [NASA PSI-21](https://psi.nasa.gov/physci
 
 ## Comparing and exporting
 
+Filter controls keep a draft until **Apply filters** is pressed. Chart channel and interval changes also require **Apply chart parameters**; Data Lab uses **Apply export parameters**. The applied selection is stored in the URL. **Clear filters** preserves the selected trial or comparison pair. **Reset chart** restores O₂ and 0–60 seconds (all test types for ACME counts). **Reset export parameters** restores the trial's first available channel and default window. **Reset evaluation** restores the spacecraft preset in Ranking and Safety Insights. Chat controls clear conversations separately. Notebook observations remain intact when resetting its chart.
+
+Relevance is the rounded percentage of selected criteria that match a representative trial; missing criteria remain in the denominator. All criteria have equal weight because scenario-specific priorities are unvalidated. The documented ±2 percentage-point oxygen and ±2 cm/s airflow tolerances are inclusive. A score can stay unchanged within a tolerance or when another trial becomes the best match. Pressure is unavailable; lunar and Martian gravity differ from flight microgravity. The catalog coverage chart counts all available trials and stays constant across scenarios. Shared evidence logic supplies this explanation to the frontend and copilot.
+
 Open Compare and choose two distinct trial IDs from the catalog. The overlay supports O₂ and CO₂ when both trials have values for the selected channel, the same documented unit, and compatible relative time axes. For a BASS–SAFFIRE pair, the side-by-side table shows the available experimental context and the trial cards cite NASA PSI.
 
 Downloads are per trial. The series links preserve the selected channel and time window. The conditions links export the test observations listed in the card. For CSV, see [export fields](docs/export-fields.md). Unquoted empty CSV fields and JSON nulls represent missing values.
@@ -59,6 +63,19 @@ Apply the public assistant quota and catalog cache migrations before deploying `
 The scientific copilot keeps recent subject context in the browser. The service-only Supabase cache keeps public catalog evidence for five minutes. If the cache is unavailable, the Edge Function reads from the source API. When editing shared evidence logic, rebuild the Node.js fallback with `npm run build:assistant --prefix Changeme_Nasa/dashboard`.
 
 ## Testing and error monitoring
+
+Run the full local quality gate from the repository root:
+
+```sh
+# One-time browser installation on Linux/macOS (Windows uses installed Edge).
+cd Changeme_Nasa/dashboard
+npx playwright install --with-deps chromium
+npm run test:quality
+```
+
+`test:quality` runs Vitest, the production TypeScript/Vite build and Playwright. Playwright builds the application and starts its own production preview server on port 4185 and intercepts evidence and assistant requests with synthetic, deterministic fixtures. No database secrets or AI quota are required. The browser suite exercises draft versus applied state, ranking chart pixels and scores, exports, URL navigation, independent resets, empty/error windows, request races, copilot context, ACME filters and Notebook notes. It also checks the mobile Resources flowchart and fails on unhandled browser errors. Generated traces and failure screenshots are ignored by Git. GitHub Actions runs the same quality gate for pull requests and pushes to `main`, and keeps failure artifacts for seven days. Husky retains the faster unit suite before a local commit.
+
+Deterministic tests check behavior; the reference-data checker below verifies real measurement fidelity separately. After publishing, smoke-test applied values and reset controls against the live API and deploy the updated Edge Function with the frontend. A passing Actions run is visible evidence; enforcing it as a merge requirement requires repository rules.
 
 After generating the reference DuckDB file described in the [dataset guide](../datasets/README.en.md), verify a deployed API window against it from the repository root.
 

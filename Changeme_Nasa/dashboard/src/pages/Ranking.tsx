@@ -1,6 +1,7 @@
 import { useAssistantContext } from '../assistantContext'
-import { useState } from 'react'
+import { useAppliedFilters } from '../appliedFilters'
 import { DynamicBarChart } from '../components/Charts'
+import { RankingMethod } from '../components/RankingMethod'
 import { EvidenceLinks } from '../components/EvidenceLinks'
 import { RequestStatus } from '../components/ScientificReading'
 import { useEvidence } from '../components/StudyInventory'
@@ -10,7 +11,7 @@ import { rankStudies, statusLabels, type Scenario } from '../scientificEvidence'
 
 export function Ranking() {
   const evidence = useEvidence()
-  const [selection, setSelection] = useState<Scenario>(scenarios.spacecraft)
+  const { applied: selection, apply: setSelection } = useAppliedFilters<Scenario>(scenarios.spacecraft)
   useAssistantContext({ scenario: selection, chart: { kind: 'ranking' } })
   const studies = rankStudies(evidence.data?.rows ?? [], selection)
   const chartRows = studies.map(({ study, score, matching, quantitative }) => ({ study, score, matching, quantitative }))
@@ -20,10 +21,10 @@ export function Ranking() {
       <h1 className="svg-page-title text-center">Ranking</h1>
       <section className="svg-black-panel p-6 md:p-10 space-y-5">
         <h2 className="svg-section-heading">Relevance to a fire-safety scenario</h2>
-        <ScenarioForm onApply={setSelection} submitLabel="Rank studies" />
-        <p>Each selected criterion has equal weight. The score is the percentage that matched, including missing criteria in the denominator. Trial-level results represent each study by its highest-scoring trial. Tied trials with quantitative evidence are shown first, then ordered by trial ID. Scores represent scenario relevance.</p>
+        <ScenarioForm value={selection} onApply={setSelection} submitLabel="Rank studies" />
+        <RankingMethod />
         <CldFlameRelevance scenario={selection} />
-        {!evidence.data ? <RequestStatus {...evidence} /> : studies.length === 0 ? <p>No trials available.</p> : (
+        {!evidence.data ? <RequestStatus {...evidence} /> : studies.length === 0 ? <p>No trials available.</p> : studies[0].best.criteria.length === 0 ? <p role="status">Select at least one criterion and apply to calculate relevance.</p> : (
           <>
             <div className="grid gap-3 xl:grid-cols-3">
               {([
@@ -33,6 +34,7 @@ export function Ranking() {
               ] as const).map(([column, title]) => (
                 <section className="svg-subpanel p-4 min-w-0" key={column}>
                   <h3 className="svg-section-heading">{title}</h3>
+                  {column === 'quantitative' && <p className="text-sm text-muted">Catalog coverage across all trials in each study. This count stays constant when scenario criteria change.</p>}
                   <DynamicBarChart rows={chartRows} labelColumn="study" valueColumn={column}
                     labelTitle="Investigation" valueTitle={title} horizontal maximum={column === 'score' ? 100 : undefined} />
                 </section>

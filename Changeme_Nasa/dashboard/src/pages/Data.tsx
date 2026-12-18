@@ -1,5 +1,6 @@
 import { useAssistantContext } from '../assistantContext'
-import { useState } from 'react'
+import { useAppliedFilters } from '../appliedFilters'
+import { PendingChanges } from '../components/AppliedParameters'
 import { useSearchParams } from 'react-router-dom'
 import { CldFlameLink } from '../components/CldFlameEvidence'
 import { cldFlame } from '../cldFlame'
@@ -7,7 +8,7 @@ import { DownloadLinks, EvidenceLinks } from '../components/EvidenceLinks'
 import { RequestStatus } from '../components/ScientificReading'
 import { useEvidence } from '../components/StudyInventory'
 import { matchesResult, researchContext, resultTypes, type Evidence } from '../scientificEvidence'
-import { isSeriesWindowValid, readExportSelection } from '../seriesSelection'
+import { defaultSeriesWindow, isSeriesWindowValid } from '../seriesSelection'
 
 const features = [
   ['length_mm', 'Sample length', 'mm', 'Input'],
@@ -20,12 +21,11 @@ const features = [
   ['burn_duration_s', 'Burn duration', 's', 'Candidate outcome'],
 ] as const
 
-function ModelData({ trial, params }: { trial: Evidence; params: URLSearchParams }) {
-  const initialSelection = readExportSelection(params, trial.series_channels)
-  const [channel, setChannel] = useState(initialSelection.channel ?? 'o2')
-  const [window, setWindow] = useState(initialSelection.window)
-  const [selection, setSelection] = useState({ channel, ...window })
-  const invalidWindow = !isSeriesWindowValid(window)
+function ModelData({ trial }: { trial: Evidence }) {
+  const defaults: { channel: 'o2' | 'co2'; from_s: string; to_s: string } = { channel: trial.series_channels[0] ?? 'o2', ...defaultSeriesWindow }
+  const { draft, setDraft, applied, apply, pending } = useAppliedFilters(defaults)
+  const selection = isSeriesWindowValid(applied) && trial.series_channels.includes(applied.channel as 'o2' | 'co2') ? applied : defaults
+  const invalidWindow = !isSeriesWindowValid(draft)
   useAssistantContext({ datasetId: trial.experiment_id })
   return (
     <section className="svg-subpanel p-4 space-y-4">
@@ -54,20 +54,22 @@ function ModelData({ trial, params }: { trial: Evidence; params: URLSearchParams
         <h3 className="svg-section-heading">Synchronized time-series export</h3>
         <form className="flex gap-3 flex-wrap items-end" onSubmit={e => {
           e.preventDefault()
-          if (!invalidWindow) setSelection({ channel, ...window })
+          if (!invalidWindow) apply(draft)
         }}>
           <label className="flex flex-col">Channel
-            <select className="svg-input p-2" value={channel} onChange={e => setChannel(e.target.value as typeof channel)}>
+            <select className="svg-input p-2" value={draft.channel} onChange={e => setDraft({ ...draft, channel: e.target.value as 'o2' | 'co2' })}>
               {trial.series_channels.map(value => <option key={value} value={value}>{value === 'o2' ? 'O₂ (%)' : 'CO₂ (%)'}</option>)}
             </select>
           </label>
           {(['from_s', 'to_s'] as const).map(field => <label className="flex flex-col" key={field}>
             {field === 'from_s' ? 'From (s)' : 'To (s)'}
-            <input className="svg-input p-2 w-24" type="number" min="0" step="any" required value={window[field]}
-              onChange={e => setWindow({ ...window, [field]: e.target.value })} />
+            <input className="svg-input p-2 w-24" type="number" min="0" step="any" required value={draft[field]}
+              onChange={e => setDraft({ ...draft, [field]: e.target.value })} />
           </label>)}
-          <button className="svg-input p-2">Set export window</button>
+          <button className="svg-input p-2">Apply export parameters</button>
+          <button type="button" className="svg-input p-2" onClick={() => apply(defaults)}>Reset export parameters</button>
         </form>
+        <PendingChanges pending={pending} />
         {invalidWindow && <p role="alert">Use a time window of at most 60 seconds in ascending order.</p>}
         <p>Export selection · {selection.channel.toUpperCase()} · {selection.from_s}–{selection.to_s} s from the first calibrated record.</p>
         <DownloadLinks id={trial.experiment_id} selection={selection} />
@@ -81,10 +83,10 @@ function ModelData({ trial, params }: { trial: Evidence; params: URLSearchParams
 export function DataLab() {
   const evidence = useEvidence()
   const [params, setParams] = useSearchParams()
-  const [study, setStudy] = useState('')
-  const [result, setResult] = useState('')
-  const [query, setQuery] = useState('')
-  useAssistantContext({ activeFilters: { investigation_id: study, coverage: result, q: query } })
+  const defaults = { investigation_id: '', coverage: '', q: '' }
+  const { draft, setDraft, applied: filters, apply, pending } = useAppliedFilters(defaults)
+  const { investigation_id: study, coverage: result, q: query } = filters
+  useAssistantContext({ activeFilters: filters })
   const records = evidence.data?.rows ?? []
   const trial = records.find(record => record.experiment_id === params.get('experiment_id'))
   const available = records.filter(row =>
@@ -105,26 +107,35 @@ export function DataLab() {
         <p>Select a NASA trial to inspect available variables and download its measurements or reported conditions.</p>
         {!evidence.data ? <RequestStatus {...evidence} /> : (
           <>
-            <div className="flex flex-wrap gap-3 items-end">
+            <form aria-label="Dataset filters" className="flex flex-wrap gap-3 items-end" onSubmit={event => { event.preventDefault(); apply(draft) }}>
               <label className="flex flex-col">Investigation
-                <select className="svg-input p-2" value={study} onChange={e => setStudy(e.target.value)}>
+                <select className="svg-input p-2" value={draft.investigation_id} onChange={e => setDraft({ ...draft, investigation_id: e.target.value })}>
                   <option value="">All investigations</option>
                   {Object.entries(researchContext).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
               <label className="flex flex-col">Available data
-                <select className="svg-input p-2" value={result} onChange={e => setResult(e.target.value)}>
+                <select className="svg-input p-2" value={draft.coverage} onChange={e => setDraft({ ...draft, coverage: e.target.value })}>
                   <option value="">All trials</option>
                   {Object.entries(resultTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
               <label className="flex flex-col">Trial or material
-                <input className="svg-input p-2" value={query} onChange={e => setQuery(e.target.value)} />
+                <input className="svg-input p-2" value={draft.q} onChange={e => setDraft({ ...draft, q: e.target.value })} />
               </label>
-            </div>
+              <button type="submit" className="svg-input p-2">Apply filters</button>
+              <button type="button" className="svg-input p-2" onClick={() => apply(defaults)}>Clear filters</button>
+            </form>
+            <PendingChanges pending={pending} />
             <label className="flex flex-col">Trial · {available.length} matching
               <select className="svg-input p-2" value={trial?.experiment_id ?? ''} onChange={e =>
-                setParams(e.target.value ? { experiment_id: e.target.value } : {})}>
+                setParams(previous => {
+                  const next = new URLSearchParams(previous)
+                  if (e.target.value) next.set('experiment_id', e.target.value)
+                  else next.delete('experiment_id')
+                  for (const field of ['channel', 'from_s', 'to_s']) next.delete(field)
+                  return next
+                })}>
                 <option value="">Select a trial</option>
                 {trial && !available.includes(trial) && <option value={trial.experiment_id}>{trial.experiment_id} (current selection)</option>}
                 {available.map(row => <option key={row.experiment_id} value={row.experiment_id}>
@@ -132,7 +143,7 @@ export function DataLab() {
                 </option>)}
               </select>
             </label>
-            {trial ? <ModelData key={params.toString()} trial={trial} params={params} /> : params.has('experiment_id') && <p role="status">Trial not found.</p>}
+            {trial ? <ModelData key={trial.experiment_id} trial={trial} /> : params.has('experiment_id') && <p role="status">Trial not found.</p>}
           </>
         )}
       </section>

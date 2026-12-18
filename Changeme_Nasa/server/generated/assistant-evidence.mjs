@@ -280,6 +280,11 @@ function trialPath(trial) {
 		experiment_id: trial.experiment_id
 	});
 }
+var rankingMethod = {
+	rationale: "Every selected criterion has equal weight. This provides an explicit, reproducible baseline because CombusLab has no validated scenario-specific priorities for weighting these criteria.",
+	formula: "Relevance (%) = 100 × matching criteria / selected criteria, including unavailable criteria.",
+	limits: "Scores describe scenario relevance. Integrated flight investigations use microgravity, which differs from lunar and Martian partial gravity. Total pressure is currently unavailable in this catalog. Review the criterion breakdown before interpreting a score."
+};
 function rankTrial(trial, scenario) {
 	const context = researchContext[trial.investigation_id];
 	const criteria = [];
@@ -650,7 +655,7 @@ async function retrieve(request, get) {
 		const study = rankStudies(catalog, scenario).find((item) => item.best.criteria.length);
 		if (study) {
 			subjects.push(study.best.trial.investigation_id);
-			add("Derived calculation", study.study + " is first in the integrated trial ranking for the selected criteria, at " + study.score + "% relevance. Representative trial " + study.best.trial.experiment_id + ". " + study.best.criteria.map((item) => item.label + ": " + item.status + " (" + item.evidence + ")").join("; ") + ". The score measures scenario relevance. It does not estimate fire risk.", trialSource(study.best.trial));
+			add("Derived calculation", study.study + " is first in the integrated trial ranking for the selected criteria, at " + study.score + "% relevance. Representative trial " + study.best.trial.experiment_id + ". " + study.best.criteria.map((item) => item.label + ": " + item.status + " (" + item.evidence + ")").join("; ") + ". " + rankingMethod.rationale + " " + rankingMethod.formula + " " + rankingMethod.limits, trialSource(study.best.trial));
 		}
 	} else if (cldAsked) {
 		subjects.push("PSI-21");
@@ -658,15 +663,17 @@ async function retrieve(request, get) {
 			view: "test-days",
 			investigation_id: "PSI-21"
 		});
-		if (data?.rows.length) {
+		const testType = chartAsked && context.chart?.kind === "test-days" ? context.activeFilters?.test_type : void 0;
+		const rows = data?.rows.filter((row) => !testType || row.test_type === testType) ?? [];
+		if (rows.length && data) {
 			const counts = /* @__PURE__ */ new Map();
-			for (const entry of data.rows) counts.set(entry.test_type, (counts.get(entry.test_type) ?? 0) + entry.flames_ignited);
-			add("Derived calculation", "CLD Flame (ACME) records test date, test type and number of flames ignited (count). The integrated table has " + data.rows.length + " entries. Totals by type: " + [...counts].map(([type, count]) => type + " · " + count).join(", ") + ". These counts do not measure flame spread or soot concentration.", source("NASA PSI · CLD Flame experimental table", data.source.url, {
+			for (const entry of rows) counts.set(entry.test_type, (counts.get(entry.test_type) ?? 0) + entry.flames_ignited);
+			add("Derived calculation", "CLD Flame (ACME) records test date, test type and number of flames ignited (count). The applied selection has " + rows.length + " of " + data.rows.length + " entries" + (testType ? " for test type " + testType : "") + ". Totals by type: " + [...counts].map(([type, count]) => type + " · " + count).join(", ") + ". These counts do not measure flame spread or soot concentration.", source("NASA PSI · CLD Flame experimental table", data.source.url, {
 				investigationId: "PSI-21",
 				datasetId: "PSI-21",
 				href: "/discover?investigation_id=PSI-21"
 			}));
-		}
+		} else missing = "No CLD Flame test days match the applied selection.";
 	} else if (notebookAsked) {
 		subjects.push("PSI-98", "PSI-100");
 		add("Experimental evidence", observation, source(notebookSources[0].label, notebookSources[0].url, { href: "/flight-notebook" }));
@@ -802,7 +809,8 @@ var filters = [
 	"objective",
 	"flow_min",
 	"flow_max",
-	"investigation_id"
+	"investigation_id",
+	"test_type"
 ];
 function record(value) {
 	return value && typeof value === "object" && !Array.isArray(value) ? value : {};

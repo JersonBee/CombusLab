@@ -1,6 +1,8 @@
 import { useAssistantContext } from '../assistantContext'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { useAppliedFilters } from '../appliedFilters'
+import { PendingChanges } from '../components/AppliedParameters'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DynamicBarChart } from '../components/Charts'
 import { useReading, RequestStatus } from '../components/ScientificReading'
 import { TrialSeries } from '../components/TrialSeries'
@@ -112,7 +114,6 @@ const pageSize = 20
 
 export function Discover() {
   const [params] = useSearchParams()
-  const { key } = useLocation()
   if (params.get('investigation_id') === cldFlame.id) {
     return <div className="space-y-6">
       <h1 className="svg-page-title">Discover</h1>
@@ -120,19 +121,35 @@ export function Discover() {
       <CldFlameEvidence />
     </div>
   }
-  return <DiscoverCatalog key={key}
-    investigation={params.get('investigation_id') ?? ''}
+  return <DiscoverCatalog
     experiment={params.get('experiment_id') ?? ''}
     coverage={Object.keys(resultTypes).includes(params.get('coverage') ?? '') ? params.get('coverage')! : ''} />
 }
 
-function DiscoverCatalog({ investigation, experiment, coverage }: {
-  investigation: string; experiment: string; coverage: string
+function DiscoverCatalog({ experiment, coverage }: {
+  experiment: string; coverage: string
 }) {
-  const [draft, setDraft] = useState({ ...emptyFilters, investigation_id: investigation, coverage })
-  const [filters, setFilters] = useState(draft)
-  const [page, setPage] = useState(1)
-  const [trialId, setTrialId] = useState(experiment)
+  const [params, setParams] = useSearchParams()
+  const { draft, setDraft, applied: filters, apply, pending } = useAppliedFilters(emptyFilters)
+  const pageValue = Number(params.get('page') ?? '1')
+  const page = Number.isInteger(pageValue) && pageValue > 0 ? pageValue : 1
+  const trialId = params.get('experiment_id') ?? ''
+  function setTrialId(id: string) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous)
+      if (id) next.set('experiment_id', id)
+      else next.delete('experiment_id')
+      return next
+    })
+  }
+  function setPage(value: number) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous)
+      if (value > 1) next.set('page', String(value))
+      else next.delete('page')
+      return next
+    })
+  }
   const selectedTrial = useRef<HTMLDivElement>(null)
   const catalog = useEvidence()
   useAssistantContext({ experimentId: trialId, investigationId: filters.investigation_id, activeFilters: filters })
@@ -170,9 +187,7 @@ function DiscoverCatalog({ investigation, experiment, coverage }: {
         <form className="flex flex-wrap gap-3 items-end" onSubmit={(event) => {
           event.preventDefault()
           if (invalidFlow) return
-          setPage(1)
-          setTrialId('')
-          setFilters(draft)
+          apply(draft, { page: '' })
         }}>
           <label className="flex flex-col">Study or trial
             <input className="svg-input p-2" maxLength={120} value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} />
@@ -211,8 +226,10 @@ function DiscoverCatalog({ investigation, experiment, coverage }: {
               <input className="svg-input w-28 p-2" type="number" min="0" step="any" value={draft[field]} onChange={(e) => setDraft({ ...draft, [field]: e.target.value })} />
             </label>
           ))}
-          <button className="svg-input px-4 py-2">Search</button>
+          <button className="svg-input px-4 py-2">Apply filters</button>
+          <button className="svg-input px-4 py-2" type="button" onClick={() => apply(emptyFilters, { page: '' })}>Clear filters</button>
         </form>
+        <PendingChanges pending={pending} />
         {invalidFlow && <p role="alert">Minimum airflow must be at most the maximum.</p>}
         {coverage === 'series' && filters.coverage === 'series' && !trialId &&
           <p>Choose a trial to open its chart and ask a question.</p>}

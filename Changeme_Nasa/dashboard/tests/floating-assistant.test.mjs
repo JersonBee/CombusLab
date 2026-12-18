@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream'
+import { handleAssistant } from '../../server/assistant.mjs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { answerChat, validateSelection } from '../../../supabase/functions/chart-assistant/chat'
 import { parseChatRequest } from '../../../supabase/functions/chart-assistant/chatRequest'
@@ -38,6 +40,40 @@ function reader(endpoint, parameters) {
 function chat(message, context = {}, history = [], get = reader, select = async () => null) {
   return answerChat(parseChatRequest({ message, context, conversationHistory: history }), get, select)
 }
+
+it('recalculates ranking evidence for the applied scenario and explains equal weights', async () => {
+  const scenario = { gravity: '', objective: '', oxygen: '', pressure: '', material: '', airflow: '20' }
+  const first = await chat('Explain this ranking chart', { scenario, chart: { kind: 'ranking' } })
+  const changed = await chat('Explain this ranking chart', { scenario: { ...scenario, airflow: '40' }, chart: { kind: 'ranking' } })
+  expect(first.evidence.some(card => card.text.includes('100%'))).toBe(true)
+  expect(changed.evidence.some(card => card.text.includes('100%'))).toBe(false)
+  expect(changed.evidence.some(card => card.text.includes('equal weight'))).toBe(true)
+  expect(changed.evidence.some(card => card.text.includes('including unavailable criteria'))).toBe(true)
+})
+
+it('returns insufficient evidence for an empty applied gas window instead of interpreting default readings', async () => {
+  const get = vi.fn((endpoint, params) => endpoint === 'series'
+    ? Promise.resolve({ ...series, rows: [] }) : reader(endpoint, params))
+  const reply = await chat('Explain this chart', { experimentId: a,
+    chart: { kind: 'gas', channel: 'co2', from: 120, to: 140 } }, [], get)
+  expect(get).toHaveBeenCalledWith('series', { experiment_id: a, from_s: '120', to_s: '140' })
+  expect(reply.status).toBe('INSUFFICIENT_EVIDENCE')
+  expect(reply.evidence.some(card => card.kind === 'Measured data')).toBe(false)
+})
+
+it('grounds CLD Flame explanations in the applied test type and preserves empty selections', async () => {
+  const get = (endpoint, params) => params.view === 'test-days' ? Promise.resolve({ source: { url: sourceUrl('PSI-21') },
+    rows: [{ date: '2019-01-01', test_type: 'Coflow', flames_ignited: 10 },
+      { date: '2019-01-02', test_type: 'Smoke', flames_ignited: 20 }] }) : reader(endpoint, params)
+  const context = { investigationId: 'PSI-21', chart: { kind: 'test-days' }, activeFilters: { test_type: 'Coflow' } }
+  const reply = await chat('Explain this chart', context, [], get)
+  expect(reply.status).toBe('ANSWERED')
+  expect(reply.evidence[0].text).toContain('1 of 2 entries for test type Coflow')
+  expect(reply.evidence[0].text).toContain('Coflow · 10')
+  expect(reply.evidence[0].text).not.toContain('Smoke · 20')
+  const empty = await chat('Explain this chart', { ...context, activeFilters: { test_type: 'Missing' } }, [], get)
+  expect(empty.status).toBe('INSUFFICIENT_EVIDENCE')
+})
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -196,8 +232,6 @@ it('asks the existing Groq adapter for evidence IDs and rejects provider-authore
 })
 
 it('keeps the public chat available when the configured Edge Function rejects the new mode', async () => {
-  const { Readable } = await import('node:stream')
-  const { handleAssistant } = await import('../../server/assistant.mjs')
   vi.stubEnv('SUPABASE_URL', 'https://supabase.example')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Invalid trial' }, { status: 400 })))
   try {

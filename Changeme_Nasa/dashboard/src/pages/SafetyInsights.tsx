@@ -1,16 +1,17 @@
 import { useAssistantContext } from '../assistantContext'
-import { useState } from 'react'
+import { useAppliedFilters } from '../appliedFilters'
 import { Link } from 'react-router-dom'
 import { EvidenceLinks } from '../components/EvidenceLinks'
 import { CldFlameRelevance } from '../components/CldFlameEvidence'
 import { ScenarioForm, scenarios } from '../components/ScenarioForm'
+import { RankingMethod } from '../components/RankingMethod'
 import { RequestStatus } from '../components/ScientificReading'
 import { useEvidence } from '../components/StudyInventory'
 import { rankStudies, researchContext, summarizeScenario, type Scenario } from '../scientificEvidence'
 
 export function SafetyInsights() {
   const evidence = useEvidence()
-  const [scenario, setScenario] = useState<Scenario>(scenarios.spacecraft)
+  const { applied: scenario, apply: setScenario } = useAppliedFilters<Scenario>(scenarios.spacecraft)
   useAssistantContext({ scenario })
   const trials = evidence.data?.rows ?? []
   const coverage = summarizeScenario(trials, scenario)
@@ -23,7 +24,8 @@ export function SafetyInsights() {
       <h1 className="svg-page-title">Safety Insights</h1>
       <section className="svg-black-panel space-y-4 p-4 md:p-6">
         <h2 className="svg-section-heading">Fire safety evidence brief</h2>
-        <ScenarioForm onApply={setScenario} submitLabel="Update evidence brief" />
+        <ScenarioForm value={scenario} onApply={setScenario} submitLabel="Update evidence brief" />
+        <RankingMethod />
         <p>This brief describes which experimental conditions and research objectives the NASA catalog covers.
           Mission-level fire risk and operating limits are outside its scope.</p>
       </section>

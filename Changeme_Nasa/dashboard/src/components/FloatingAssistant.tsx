@@ -5,7 +5,7 @@ import assistantIcon from '../assets/pixil-frame-0.svg'
 import { AssistantContext } from '../assistantContext'
 import { hasSafeSource, messages, type ChatContext, type ChatReply } from '../../../../supabase/functions/chart-assistant/chatContract'
 
-type Turn = { question: string; reply: ChatReply }
+type Turn = { question: string; reply: ChatReply; contextKey: string }
 
 const starterQuestions = [
   'Which investigations study flame spread?',
@@ -57,6 +57,14 @@ function FloatingAssistant({ context }: { context: ChatContext }) {
   const history = useRef<HTMLDivElement>(null)
   const inFlight = useRef<AbortController | null>(null)
   const open = view === 'open'
+  const contextKey = JSON.stringify(context)
+  useEffect(() => {
+    const request = inFlight.current
+    inFlight.current = null
+    request?.abort()
+    setPending('')
+  }, [contextKey])
+  useEffect(() => () => inFlight.current?.abort(), [])
 
   useEffect(() => {
     if (open) composer.current?.focus({ preventScroll: true })
@@ -107,7 +115,7 @@ function FloatingAssistant({ context }: { context: ChatContext }) {
     } finally {
       if (inFlight.current === request) {
         inFlight.current = null
-        setTurns(previous => [...previous, { question, reply }].slice(-30))
+        setTurns(previous => [...previous, { question, reply, contextKey }].slice(-30))
         setPending('')
       }
     }
@@ -146,8 +154,9 @@ function FloatingAssistant({ context }: { context: ChatContext }) {
           {starterQuestions.map(question => <button key={question} className="svg-input px-2 py-1" type="button"
             onClick={() => void send(question)}>{question}</button>)}
         </div>}
-        {turns.map(({ question, reply }, index) => <article key={index} className="assistant-chat-turn">
+        {turns.map(({ question, reply, contextKey: turnContext }, index) => <article key={index} className="assistant-chat-turn">
           <p className="assistant-chat-question"><span className="sr-only">You: </span>{question}</p>
+          {turnContext !== contextKey && <p className="text-xs text-muted">Answer from an earlier applied selection</p>}
           <Answer reply={reply} onOpenLink={() => setView('minimized')} />
         </article>)}
         {pending && <div className="assistant-chat-turn">

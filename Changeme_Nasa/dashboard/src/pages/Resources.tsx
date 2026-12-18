@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { RequestStatus, useReading } from '../components/ScientificReading'
 import { useInventory, type Catalog, type Study } from '../components/StudyInventory'
 import { nasaResearch } from '../nasaResearch'
+import { DataJourney } from '../components/DataJourney'
 
 const formatCount = new Intl.NumberFormat('en')
 
@@ -24,6 +25,7 @@ export function Resources() {
   return (
     <div className="space-y-6">
       <h1 className="svg-page-title text-center">Resources</h1>
+      <DataJourney />
       <section className="svg-black-panel p-6 md:p-10 space-y-4">
         <h2 className="svg-section-heading">NASA combustion research library</h2>
         <ul className="grid gap-4 md:grid-cols-2">

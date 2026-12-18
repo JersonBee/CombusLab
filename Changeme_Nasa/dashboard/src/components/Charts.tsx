@@ -121,8 +121,19 @@ export function DynamicBarChart({
   }
 
   return (
-    <div className="h-[290px] w-full">
-      <Bar role="img" aria-label={valueTitle + ' by ' + labelTitle.toLowerCase()} data={data} options={options} />
+    <div className="space-y-2">
+      <div className="h-[290px] w-full">
+        <Bar role="img" aria-label={valueTitle + ' by ' + labelTitle.toLowerCase()} data={data} options={options} />
+      </div>
+      <details>
+        <summary className="cursor-pointer text-sm">View chart data</summary>
+        <table className="w-full text-left">
+          <caption className="sr-only">{valueTitle} by {labelTitle.toLowerCase()}</caption>
+          <thead><tr><th scope="col" className="p-2">{labelTitle}</th><th scope="col" className="p-2">{valueTitle}</th></tr></thead>
+          <tbody>{labels.map((label, index) => <tr key={index}><th scope="row" className="p-2">{label}</th>
+            <td className="p-2">{values[index] ?? 'Unavailable'}</td></tr>)}</tbody>
+        </table>
+      </details>
     </div>
   )
 }

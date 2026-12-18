@@ -11,7 +11,7 @@ const trial = /^PSI-\d{1,3}:[\w.-]+:r\d+$/
 const investigation = /^PSI-\d{1,3}$/
 const id = /^(?:PSI-\d{1,3}(?::[\w.-]+:r\d+)?|[a-z][a-z0-9-]{1,59})$/i
 const kinds = ['gas', 'conditions', 'overlay', 'ranking', 'test-days', 'flame-fronts']
-const filters = ['q', 'material', 'direction', 'sensor', 'coverage', 'objective', 'flow_min', 'flow_max', 'investigation_id']
+const filters = ['q', 'material', 'direction', 'sensor', 'coverage', 'objective', 'flow_min', 'flow_max', 'investigation_id', 'test_type']
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}

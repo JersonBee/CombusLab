@@ -127,6 +127,11 @@ export type Scenario = {
 
 export type Match = 'match' | 'different' | 'missing'
 export const statusLabels = { match: 'Match', different: 'Different', missing: 'Unavailable' }
+export const rankingMethod = {
+  rationale: 'Every selected criterion has equal weight. This provides an explicit, reproducible baseline because CombusLab has no validated scenario-specific priorities for weighting these criteria.',
+  formula: 'Relevance (%) = 100 × matching criteria / selected criteria, including unavailable criteria.',
+  limits: 'Scores describe scenario relevance. Integrated flight investigations use microgravity, which differs from lunar and Martian partial gravity. Total pressure is currently unavailable in this catalog. Review the criterion breakdown before interpreting a score.',
+}
 type Criterion = { label: string; status: Match; evidence: string }
 
 export function rankTrial(trial: Evidence, scenario: Scenario) {

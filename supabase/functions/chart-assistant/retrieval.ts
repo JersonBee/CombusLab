@@ -1,7 +1,7 @@
 import { scenarios } from '../_shared/scenarios.ts'
 import { nasaResearch } from '../_shared/nasaResearch.ts'
 import { airflowNote, clockNote, notebookSources, observation } from '../_shared/flightNotebook.ts'
-import { hasSensor, matchesResult, materialMatches, rankStudies, researchContext, trialPath, type Evidence, type Objective } from '../_shared/scientificEvidence.ts'
+import { hasSensor, matchesResult, materialMatches, rankStudies, rankingMethod, researchContext, trialPath, type Evidence, type Objective } from '../_shared/scientificEvidence.ts'
 import { compareConditions, overlayLimitation, type ComparisonSeries } from '../_shared/trialComparison.ts'
 import { chartObservations, summarizeChart, type Series } from './evidence.ts'
 import { hasSafeSource, type Citation, type EvidenceCard } from './chatContract.ts'
@@ -184,23 +184,26 @@ export async function retrieve(request: ChatRequest, get: Get) {
       add('Derived calculation', study.study + ' is first in the integrated trial ranking for the selected criteria, at ' +
         study.score + '% relevance. Representative trial ' + study.best.trial.experiment_id + '. ' +
         study.best.criteria.map(item => item.label + ': ' + item.status + ' (' + item.evidence + ')').join('; ') +
-        '. The score measures scenario relevance. It does not estimate fire risk.', trialSource(study.best.trial))
+        '. ' + rankingMethod.rationale + ' ' + rankingMethod.formula + ' ' + rankingMethod.limits, trialSource(study.best.trial))
     }
   } else if (cldAsked) {
     subjects.push('PSI-21')
     const data = await get<{ rows: { date: string; test_type: string; flames_ignited: number }[]; source: { url: string } }>(
       'catalog', { view: 'test-days', investigation_id: 'PSI-21' })
-    if (data?.rows.length) {
+    const testType = chartAsked && context.chart?.kind === 'test-days' ? context.activeFilters?.test_type : undefined
+    const rows = data?.rows.filter(row => !testType || row.test_type === testType) ?? []
+    if (rows.length && data) {
       const counts = new Map<string, number>()
-      for (const entry of data.rows) counts.set(entry.test_type, (counts.get(entry.test_type) ?? 0) + entry.flames_ignited)
+      for (const entry of rows) counts.set(entry.test_type, (counts.get(entry.test_type) ?? 0) + entry.flames_ignited)
       add('Derived calculation', 'CLD Flame (ACME) records test date, test type and number of flames ignited (count). ' +
-        'The integrated table has ' + data.rows.length + ' entries. Totals by type: ' +
+        'The applied selection has ' + rows.length + ' of ' + data.rows.length + ' entries' +
+        (testType ? ' for test type ' + testType : '') + '. Totals by type: ' +
         [...counts].map(([type, count]) => type + ' · ' + count).join(', ') +
         '. These counts do not measure flame spread or soot concentration.',
       source('NASA PSI · CLD Flame experimental table', data.source.url, {
         investigationId: 'PSI-21', datasetId: 'PSI-21', href: '/discover?investigation_id=PSI-21',
       }))
-    }
+    } else missing = 'No CLD Flame test days match the applied selection.'
   } else if (notebookAsked) {
     subjects.push('PSI-98', 'PSI-100')
     add('Experimental evidence', observation, source(notebookSources[0].label, notebookSources[0].url, { href: '/flight-notebook' }))
