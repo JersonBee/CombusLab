@@ -11,6 +11,10 @@
 <p align="center"><strong>A field notebook for fire in microgravity</strong></p>
 
 <p align="center">
+  <a href="https://github.com/JersonBee/CombusLab/actions/workflows/quality.yml"><img src="https://github.com/JersonBee/CombusLab/actions/workflows/quality.yml/badge.svg" alt="Dashboard quality checks"></a>
+</p>
+
+<p align="center">
   <a href="https://combuslab.vercel.app/"><strong>Open the dashboard</strong></a> ·
   <a href="https://combuslab.vercel.app/flight-notebook"><strong>Try Flight Notebook</strong></a> ·
   <a href="https://combuslab.vercel.app/forecast-lab"><strong>Explore Forecast Lab</strong></a> ·
@@ -22,6 +26,7 @@
   <a href="#explore-the-lab">Features</a> ·
   <a href="#data-and-nasa-sources">NASA data</a> ·
   <a href="#architecture-and-technology">Tech stack</a> ·
+  <a href="#verification">Quality checks</a> ·
   <a href="#run-locally">Run locally</a>
 </p>
 
@@ -80,7 +85,23 @@ CombusLab is an interactive research dashboard built for the 2026 NASA Space App
 2. **Generate.** The server uses the preceding 30 seconds of observed O₂/CO₂ history at 1 Hz. A one-layer, 32-unit LSTM produces a complete 30-second curve; shorter horizons use its prefixes. Ridge and persistence use the same observed history.
 3. **Inspect the misses.** See all estimates beside the recorded future, compare MAE, RMSE and endpoint error in percentage points, then ask the copilot to explain the applied window or the held-out assessment.
 
+| Method | What it learns or assumes |
+| --- | --- |
+| **LSTM** | Learns temporal patterns from the preceding O₂/CO₂ sequence and estimates changes from the last observed gas pair. |
+| **Ridge** | Fits a regularized linear relationship between the same history and future changes. |
+| **Persistence** | Holds the last measured value constant throughout the forecast. |
+
 Model selection compared small GRUs and LSTMs using ten development trials in free Google Colab. Three complete trials were reserved for evaluation. Missing windows are excluded, and signed sensor baselines remain visible. The published [model card](Changeme_Nasa/server/modules/forecast/artifacts/MODEL_CARD.md) records the data, exported model and limitations.
+
+The published model is `forecast-5b9ca5945d8b630c`. The recorded future appears after generation so visitors can evaluate the estimates; it is never an input to numerical inference. Changing a draft control leaves the applied result in place until **Generate forecast** succeeds. A failed request preserves the previous verified chart and provides a recovery action.
+
+| Window metric | How to read it |
+| --- | --- |
+| **MAE** | Average absolute miss; lower is better. |
+| **RMSE** | Gives larger misses more influence; lower is better. |
+| **Endpoint error** | Absolute miss at the final interval of the selected horizon. |
+
+These errors use percentage points. Predicting 20.1% when the measurement is 20.0% gives an absolute error of 0.1 percentage points. The normalized scores below are dimensionless and summarize **2,100 forecast origins across three trials**; overlapping windows are not independent experiments.
 
 | Model | Held-out normalized MAE · lower is better |
 | --- | ---: |
@@ -104,7 +125,9 @@ We prioritized sources with documented units, usable clocks, and trial-level pro
 
 In Forecast Lab, try **“Explain this forecast”**, **“And CO₂?”**, or **“Which model performed best overall?”** The copilot fetches canonical results again and checks the errors before replying. An explicit gas question can explain the other channel in the same applied time window while the chart keeps its current channel. Model estimates come from numerical inference; LLM providers select verified evidence.
 
-The chat is public. Minimizing it keeps the draft and conversation in the browser. The trash button clears both and cancels a pending request. The shared cache holds catalog evidence for five minutes. Each conversation remains in its own browser session.
+Follow-ups preserve the distinction between a single window and the overall assessment, including **“And overall?” → “And CO₂?”**. After applying a different selection, earlier replies remain visible with an earlier-selection label, but their conversation context does not enter the new request. Pending explanations are cancelled when the applied context changes. Nested evidence cards and citations are validated before rendering; malformed replies produce a recoverable error.
+
+The chat is public. Minimizing it keeps the draft and conversation in the browser. The trash button clears both and cancels a pending request. The shared cache holds catalog evidence for five minutes; forecast evidence bypasses that cache. Conversation history stays in the current page session, with up to 30 displayed turns and four relevant turns per request. It is not stored as a cloud conversation history, and reloading the page clears it.
 
 ## How to interpret the results
 
@@ -124,7 +147,9 @@ Equal ranking weights provide a reproducible baseline because scenario-specific 
 
 ## Data and NASA sources
 
-The [dataset guide](datasets/README.en.md) documents the processing pipeline, source versions and DOIs. The integrated master has **420,421 rows** and the synchronized measurements table has **226,124 unique rows**. These figures describe different processing stages. The dashboard exposes selected channels with documented units.
+The [dataset guide](datasets/README.en.md) documents the processing pipeline, source versions and DOIs. The [current-data audit](quality/reports/current-data-audit.json) records **263 experimental catalog records**, **735 condition observations** and **225,300 calibrated measurement rows across 13 SAFFIRE trials**. Forecast Lab uses the audited O₂/CO₂ channels from those trials; ten belong to development and three to final evaluation.
+
+The historical support master contains **420,421 rows**, while the unified measurements artifact contains **226,124 unique rows**, including additional aligned telemetry. Those archive figures describe different processing stages and are not the number of forecasting examples or independent experiments. Larger generated artifacts require the reproduction workflow rather than being included in a fresh clone. ACME CLD Flame contributes daily test/flame counts, not interchangeable O₂/CO₂ forecast sequences.
 
 | Coverage in CombusLab | NASA source |
 | --- | --- |
@@ -187,13 +212,33 @@ The [software and scientific data quality guide](Changeme_Nasa/docs/quality.md) 
 
 Forecast Lab's [scientific protocol](forecast/README.md), [training record](forecast/TRAINING.md) and [serving guide](forecast/SERVING.md) document data separation, cross-language parity, release hashes and the replacement refit after a Colab runtime reset. The [release verification](forecast/reports/release-validation.json) records regression coverage and measured public API/copilot checks. Performance observations apply to the tested environment; sparse cold-model observations do not certify a platform cold-start p95.
 
+The latest audited application revision, [da9b736](https://github.com/JersonBee/CombusLab/commit/da9b7362cc9f6cf732fb81b46ad45670f92b00a8), passed [GitHub Actions](https://github.com/JersonBee/CombusLab/actions/runs/50456093335) and production verification. Its [deep interaction audit](forecast/reports/deep-quality-audit.json) follows the earlier [metadata and coverage audit](forecast/reports/quality-follow-up.json). The numerical weights and preprocessing remained unchanged during both reviews.
+
+| Verification layer | Recorded result |
+| --- | --- |
+| Vitest | **262 passing tests** across 23 files |
+| Python data and training contracts | **47 passing tests** |
+| Playwright | **41 passing browser tests** in CI |
+| Public copilot acceptance | **12 cases** compared with canonical local evidence |
+| Numerical compatibility | Three independent Python/Node vectors; maximum absolute difference below **2.35 × 10⁻⁷** |
+
+Counts describe that audited revision. CI also checks TypeScript, the production build, artifact integrity and production dependency advisories. These checks establish the tested behavior, not perfect predictions, exhaustive defect discovery or a spacecraft safety certification.
+
 - **Data preparation.** The pipeline checks source versions and hashes, units, unique trial and timestamp keys, and clock alignment before exporting the synchronized table.
 - **API and evidence.** The Vitest suite covers export semantics, chart interpretation, comparisons, citations, conversation follow-ups, and cache fallback. Husky runs it before commits.
 - **Chart fidelity.** The [developer guide](Changeme_Nasa/README.md#testing-and-error-monitoring) shows how to compare an API window with the reference DuckDB file, including timestamps, units, readings, and null positions.
 
-## Run locally
-
 Playwright covers applied filters, ranking calculations and rendered chart pixels, resets, exports, copilot context, stale requests, mobile navigation and Notebook notes. Deterministic fixtures exercise behavior independently of NASA availability and AI quotas. GitHub Actions runs the unit and browser suites and production build on pushes to `main` and pull requests.
+
+Failure-path regressions include malformed nested copilot replies, offline retry, timeouts while reading a response, late answers after a selection change, inconsistent evaluation metadata, and repeated gas follow-ups that switch between a window and the overall assessment. Separate chart and conversation resets remain independent.
+
+## What comes next
+
+The next research iteration will investigate development-only error patterns, causal history features, regularization and stability across seeds before considering another model release. This work is planned; no improved neural weights or new accuracy results are included in the current release.
+
+The three original reserved-trial outcomes are already known. Future tuning must remain within the ten development trials; comparisons on the original reserved trials must be labeled as a historical benchmark. A fresh independent evaluation requires new compatible trials. A replacement will be published only if its evidence and serving costs justify it; retaining the current model is an acceptable outcome.
+
+## Run locally
 
 Use Node.js 24. From the repository root, install both packages.
 
@@ -211,9 +256,26 @@ npm run dev --prefix Changeme_Nasa/dashboard
 
 Open `http://localhost:5173`. Vite forwards `/api` requests to port `8787`. The [developer guide](Changeme_Nasa/README.md) covers environment variables, data access, and deployment. The [dataset guide](datasets/README.en.md) covers Python setup and data reproduction.
 
+Run the unit tests and build:
+
 ```sh
-npm test --prefix Changeme_Nasa
+npm test --prefix Changeme_Nasa/dashboard
 npm run build --prefix Changeme_Nasa/dashboard
 ```
 
-For the complete local quality check, install the Playwright browser once (`npx playwright install chromium` from `Changeme_Nasa/dashboard`; Windows uses the installed Microsoft Edge), then run `npm run test:quality --prefix Changeme_Nasa/dashboard`.
+For the complete dashboard check, install the Playwright browser once (`npx playwright install chromium` from `Changeme_Nasa/dashboard`; Windows uses the installed Microsoft Edge), then run:
+
+```sh
+npm run test:quality --prefix Changeme_Nasa/dashboard
+```
+
+With Python dependencies installed as described in the dataset guide, check data contracts and the frozen numerical release from the repository root:
+
+```sh
+python -m quality.check_fast
+python -m src.prepare_acme_cld --check
+node forecast/check_release.mjs Changeme_Nasa/server/modules/forecast/artifacts
+node Changeme_Nasa/dashboard/node_modules/typescript/bin/tsc --project supabase/functions/chart-assistant/tsconfig.json
+```
+
+The [serving guide](forecast/SERVING.md) lists optional live API and copilot checks. Those calls consume bounded public API/provider quota and are separate from deterministic CI tests.
