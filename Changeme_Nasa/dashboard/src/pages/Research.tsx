@@ -114,11 +114,21 @@ function ConditionCharts({ conditions }: { conditions: Condition[] }) {
 const emptyFilters = { q: '', material: '', objective: '', sensor: '', investigation_id: '', flow_min: '', flow_max: '', direction: '', coverage: '' }
 const pageSize = 20
 
+function ForecastInvitation() {
+  return <section className="svg-subpanel p-5 space-y-2" aria-label="Forecast Lab introduction">
+    <h2 className="svg-section-heading">A little look ahead</h2>
+    <p>Compare a recurrent network, Ridge and persistence on O₂ and CO₂ from three reserved SAFFIRE trials.
+      See each forecast beside the recorded future and inspect its errors.</p>
+    <Link className="resource-link" to="/forecast-lab">Explore Forecast Lab →</Link>
+  </section>
+}
+
 export function Discover() {
   const [params] = useSearchParams()
   if (params.get('investigation_id') === cldFlame.id) {
     return <div className="space-y-6">
       <h1 className="svg-page-title">Discover</h1>
+      <ForecastInvitation />
       <Link className="resource-link" to="/discover">Back to research search</Link>
       <CldFlameEvidence />
     </div>
@@ -184,6 +194,7 @@ function DiscoverCatalog({ experiment, coverage }: {
   return (
     <div className="space-y-6">
       <h1 className="svg-page-title">Discover</h1>
+      <ForecastInvitation />
       {experiment && trialId === experiment && <TrialDetail key={trialId} id={trialId} />}
       <section className="svg-black-panel p-6 md:p-10 space-y-5">
         <form className="flex flex-wrap gap-3 items-end" onSubmit={(event) => {

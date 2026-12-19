@@ -199,7 +199,7 @@ function Answer({ reply, onOpenLink }: { reply: ChatReply; onOpenLink: () => voi
         {citations.map(item => <li key={item.id}>
           <a className="resource-link" href={item.url} target="_blank" rel="noreferrer">{item.title}</a>
           {item.experimentId && <span className="block text-xs">{item.experimentId}</span>}
-          {item.href && /^\/(discover|resources|data-lab|flight-notebook)(?:[/?]|$)/.test(item.href) &&
+          {item.href && /^\/(discover|resources|data-lab|flight-notebook|forecast-lab)(?:[/?]|$)/.test(item.href) &&
             <Link className="resource-link text-xs" to={item.href} onClick={onOpenLink}>View in CombusLab</Link>}
         </li>)}
       </ol>

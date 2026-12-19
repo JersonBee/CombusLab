@@ -12,6 +12,7 @@ const DataLab = lazy(() => import('./pages/Data').then(module => ({ default: mod
 const SafetyInsights = lazy(() => import('./pages/SafetyInsights').then(module => ({ default: module.SafetyInsights })))
 const Resources = lazy(() => import('./pages/Resources').then(module => ({ default: module.Resources })))
 const FlightNotebook = lazy(() => import('./pages/FlightNotebook').then(module => ({ default: module.FlightNotebook })))
+const ForecastLab = lazy(() => import('./pages/ForecastLab').then(module => ({ default: module.ForecastLab })))
 const ResourceDetail = lazy(() => import('./pages/Resources').then(module => ({ default: module.ResourceDetail })))
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/data-lab', label: 'Data Lab', Icon: Database },
   { to: '/safety-insights', label: 'Safety Insights', Icon: ShieldCheck },
   { to: '/flight-notebook', label: 'Flight Notebook', Icon: NotebookPen },
+  { to: '/forecast-lab', label: 'Forecast Lab', Icon: Activity },
   { to: '/resources', label: 'Resources', Icon: BookOpen },
 ]
 const desktopNavigation = '(min-width: 1024px)'
@@ -94,6 +96,7 @@ function Shell() {
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/ranking" element={<Ranking />} />
                 <Route path="/discover" element={<Discover />} />
+                <Route path="/forecast-lab" element={<ForecastLab />} />
                 <Route path="/research" element={<LegacyRoute to="/discover" />} />
                 <Route path="/compare" element={<Comparations />} />
                 <Route path="/comparations" element={<LegacyRoute to="/compare" />} />

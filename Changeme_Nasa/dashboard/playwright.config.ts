@@ -22,7 +22,8 @@ export default defineConfig({
     reuseExistingServer: false,
   }, {
     env: { VITE_SUPABASE_URL: 'https://test.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-public-key', VITE_SENTRY_DSN: '' },
-    command: 'npm run build && npm run preview -- --config e2e/vite.config.ts --host 127.0.0.1 --port 4185 --strictPort',
+    command: (process.env.COMBUSLAB_E2E_SKIP_BUILD === '1' ? '' : 'npm run build && ') +
+      'npm run preview -- --config e2e/vite.config.ts --host 127.0.0.1 --port 4185 --strictPort',
     url: 'http://127.0.0.1:4185',
     timeout: 180_000,
     reuseExistingServer: false,
