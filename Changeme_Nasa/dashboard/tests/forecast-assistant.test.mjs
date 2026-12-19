@@ -7,6 +7,7 @@ import { createEvidenceReader } from '../../../supabase/functions/chart-assistan
 import { withCatalogCache } from '../../../supabase/functions/chart-assistant/catalogCache.ts'
 import { forecastFixture } from './forecast-fixture.mjs'
 import { createForecastEngine } from '../../server/modules/forecast/engine.mjs'
+import { conversationHistoryFor, readChatReply } from '../src/assistantConversation.ts'
 
 let engine, selected, result
 beforeAll(async () => {
@@ -137,6 +138,27 @@ it('recognizes the applied trial explicitly and refuses to silently forecast ano
 })
 
 const summary = () => ({ ...engine.options(), evaluation: engine.evaluation() })
+it('retains a switch to overall scope even when that question starts with And',async()=>{
+  const request=ask();request.message='And CO2?'
+  request.conversationHistory=[{question:'Explain this window.',subjects:[selected.trial]},
+    {question:'And overall?',subjects:[selected.trial]}]
+  const read=vi.fn(async endpoint=>endpoint==='forecast-summary'?summary():result)
+  const reply=await answerChat(request,read,async()=>null)
+  expect(reply.status).toBe('ANSWERED')
+  expect(reply.evidence.map(card=>card.text).join(' ')).toContain('held-out normalized MAE')
+  expect(read.mock.calls.map(call=>call[0])).toEqual(['forecast','forecast-summary'])
+})
+it('keeps canonical overall evidence after six follow-ups and accepts its complete rendered contract',async()=>{
+  const request=ask();request.message='And CO2?'
+  const turn=question=>({question,contextKey:'current',reply:{status:'ANSWERED',subjects:[selected.trial]}})
+  request.conversationHistory=conversationHistoryFor([turn('Which model performed best overall?'),
+    ...Array.from({length:6},()=>turn('And O2?'))],'current',true)
+  const read=vi.fn(async endpoint=>endpoint==='forecast-summary'?summary():result)
+  const reply=await answerChat(request,read,async()=>null)
+  expect(reply.status).toBe('ANSWERED');expect(readChatReply(reply)).toBe(reply)
+  expect(reply.evidence.map(card=>card.text).join(' ')).toContain('held-out normalized MAE')
+  expect(read.mock.calls.map(call=>call[0])).toEqual(['forecast','forecast-summary'])
+})
 it('explains overall performance with recomputed aggregates and channel-specific raw errors', async () => {
   const request = ask(); request.message = 'Which model performed best overall for CO₂?'
   const read = vi.fn(async endpoint => endpoint === 'forecast-summary' ? summary() : result)

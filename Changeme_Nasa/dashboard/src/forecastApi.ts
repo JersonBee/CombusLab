@@ -181,5 +181,9 @@ export async function forecastJson(method: 'GET' | 'POST', signal: AbortSignal, 
       throw new Error(typeof error?.message === 'string' ? error.message.slice(0, 300) : 'Forecast data is temporarily unavailable. Retry shortly.')
     }
     return value
+  } catch (error) {
+    if (controller.signal.aborted) throw controller.signal.reason
+    if (error instanceof TypeError) throw new Error('The forecast service could not be reached. Check your connection and retry.')
+    throw error
   } finally { clearTimeout(timer); signal.removeEventListener('abort', cancel) }
 }

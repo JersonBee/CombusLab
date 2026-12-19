@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "status": "local_quality_checks_passed",
+  "observed_on": "2026-12-19T06:44:51.421Z",
+  "baseline_commit": "040b5ba598187b7d47d35586b2724780af6d168d",
+  "scope": "Deep client and shared copilot interaction review, conversation isolation and failure recovery. No training, parameter selection or reserved-trial adjustment.",
+  "scientific_release": {
+    "model_version": "forecast-5b9ca5945d8b630c",
+    "file_sha256": {
+      "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+      "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+      "evaluation.json": "74f8dd7f4d1171b7b30a751b6cac553c4784462bfaa472d6023c95b036d5b66a",
+      "deployment-data.json.gz": "c37f8661450e4758d041a7936431f286dd70d835b1389613d985083bf150166f",
+      "MODEL_CARD.md": "df1a0dfd4ab172271e68cc4cb8f66f5c4faa2d4cc57e17df84fc841c44d59243"
+    },
+    "all_five_required_artifact_hashes_verified": true,
+    "weights_changed": false,
+    "preprocessing_changed": false
+  },
+  "findings": [
+    {
+      "id": "nested-reply-render",
+      "before": "HTTP-success replies with a null citation passed shallow checks and crashed the chat rendering.",
+      "after": "Validate nested evidence and citation structures, source identity, duplicate IDs and referenced sources; malformed replies produce a recoverable error.",
+      "reproduction": "Browser failure before correction; malformed-reply and successful-next-question browser regression now passes."
+    },
+    {
+      "id": "previous-selection-history",
+      "before": "A new forecast horizon retained old overall-scope turns in its outgoing conversation history despite marking those answers as earlier selections.",
+      "after": "Only successful turns with the exact current applied context enter the new request; earlier answers remain visible.",
+      "reproduction": "Browser assertion observed the obsolete question in the outgoing payload before correction; now it is absent."
+    },
+    {
+      "id": "bounded-history-scope",
+      "before": "Taking only the latest four follow-ups discarded the question establishing overall/window scope. An explicit switch phrased as And overall? could also be skipped when determining the next follow-up scope.",
+      "after": "Retain the latest scope anchor and three recent follow-ups inside the four-turn API history limit. Both client and shared retrieval recognize explicit overall switches, including continuation questions.",
+      "reproduction": "Helper regressions plus canonical retrieval integration verify six gas follow-ups and explicit return to the current window. Two additional negative tests failed before the explicit-switch fix. The full browser chain now verifies repeated gas follow-ups and both direction switches."
+    },
+    {
+      "id": "body-read-timeout",
+      "before": "Aborting a stalled JSON body could replace the actionable TimeoutError with a generic AbortError.",
+      "after": "Preserve the abort reason across fetch/body failures; network disconnection also receives an actionable connection/retry message.",
+      "reproduction": "Unit regression observed AbortError before correction and now receives TimeoutError; offline retry browser test passes."
+    }
+  ],
+  "verification": {
+    "vitest": {
+      "tests": 262,
+      "files": 23,
+      "status": "passed"
+    },
+    "python": {
+      "tests": 47,
+      "status": "passed"
+    },
+    "browser": {
+      "full_regression_before_final_scope_refinement": {
+        "tests": 40,
+        "status": "passed"
+      },
+      "forecast_regression_after_final_scope_refinement": {
+        "tests": 11,
+        "status": "passed"
+      },
+      "new_cases": 5,
+      "expected_full_ci_suite_tests": 41,
+      "coverage": [
+        "Malformed nested reply and recovery without a render crash",
+        "Old conversation context excluded after applying another horizon",
+        "Offline metadata retry and successful forecast without page reload",
+        "Delayed old copilot answer discarded after regeneration; a fresh question succeeds",
+        "Existing ranking/Apply, chart/export, reset, URL, Notebook, ACME and error regressions",
+        "Ten-turn canonical conversation including long gas follow-ups and window/overall switches"
+      ]
+    },
+    "additional_checks": [
+      "Fresh production build and frontend TypeScript",
+      "Strict shared assistant TypeScript",
+      "Nine local canonical trial/horizon release checks",
+      "Three independent Python/Node parity vectors; maximum absolute error 2.34269103671636e-7",
+      "SHA-256 verification of all required published scientific artifact files"
+    ]
+  },
+  "publication": {
+    "edge_function_change_required": true,
+    "edge_function": "chart-assistant",
+    "edge_version": 15,
+    "edge_bundle_sha256": "20649978f8225709781c9afad045d91760234cfc4ffeac1ec5733a182b3f2c89",
+    "edge_status": "ACTIVE",
+    "direct_edge_verification": {
+      "observed_on": "2026-12-19T06:44:24.682Z",
+      "version": 15,
+      "bundle_sha256": "20649978f8225709781c9afad045d91760234cfc4ffeac1ec5733a182b3f2c89",
+      "status": "verified",
+      "cases": [
+        {
+          "message": "And overall?",
+          "status": "ANSWERED",
+          "provider": "groq",
+          "evidence_cards": 5,
+          "citations": 3,
+          "scope": "overall"
+        },
+        {
+          "message": "And CO2?",
+          "status": "ANSWERED",
+          "provider": "groq",
+          "evidence_cards": 5,
+          "citations": 3,
+          "scope": "overall"
+        }
+      ]
+    },
+    "reason": "An additional shared retrieval fix preserves explicit overall scope phrased as a continuation. The generated Node fallback was rebuilt from the same source.",
+    "post_main_deploy_verification": "Public proxy contract checks and final CI status are recorded separately after main publication."
+  },
+  "limitations": [
+    "No claim that all software defects have been eliminated.",
+    "This audit does not improve predictive accuracy or provide independent scientific evidence.",
+    "Conversation display remains bounded to the latest 30 turns; scope-anchor preservation applies within retained context.",
+    "Browser regressions use controlled failure fixtures and verified immutable model artifacts, not a production load test.",
+    "Provider and external service availability can change."
+  ]
+}

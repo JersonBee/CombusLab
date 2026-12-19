@@ -858,7 +858,7 @@ async function retrieve(request, get) {
 		const carbon = /\bco2\b|\bcarbon dioxide\b|\bdioxido de carbono\b/.test(forecastQuery);
 		const channels = oxygen && carbon || /\bboth gases\b|\bambos gases\b/.test(forecastQuery) ? ["o2", "co2"] : [carbon ? "co2" : oxygen ? "o2" : selected.channel];
 		const windowPattern = /\b(this|current|applied|single) (forecast|window|plot|chart)\b/;
-		const scopeTurn = [...conversationHistory].reverse().find((turn) => turn.subjects.includes(selected.trial) && (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, "")) || windowPattern.test(normal(turn.question))));
+		const scopeTurn = [...conversationHistory].reverse().find((turn) => turn.subjects.includes(selected.trial) && (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, "")) || windowPattern.test(normal(turn.question)) || overallPattern.test(normal(turn.question))));
 		if (overallPattern.test(forecastQuery) || Boolean(continuation && !windowPattern.test(forecastQuery) && scopeTurn && overallPattern.test(normal(scopeTurn.question)))) return forecastEvaluationEvidence(await get("forecast-summary", {}), selected, value, channels) ?? unavailable;
 		const explanations = channels.map((channel) => forecastEvidence(value, {
 			...selected,

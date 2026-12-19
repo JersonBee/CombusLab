@@ -130,6 +130,8 @@ The first two commands are local checks. The last two exercise public read/compu
 
 ## Remaining scientific and release boundaries
 
+The [deep interaction audit](../../forecast/reports/deep-quality-audit.json) extends coverage to malformed nested copilot replies, conversation scope after an applied-selection change, repeated gas follow-ups, offline recovery and delayed answers. The floating chat validates complete evidence/citation structures before rendering. Earlier answers remain visible but only successful turns from the current applied context enter a new request. Forecast follow-ups preserve the latest overall/window anchor within the retained conversation, while keeping the four-turn API history limit. Network/body timeouts preserve actionable retry messages. Model artifacts and numerical preprocessing are unchanged.
+
 The [Forecast Lab follow-up audit](../../forecast/reports/quality-follow-up.json) records the additional quality review after release. Client-side checks now reject impossible coverage ranges, mismatched evaluation provenance, inconsistent scoring cadences and contradictory origin counts. Regression fixtures retain valid sparse, empty and single-origin coverage. The real immutable release is exercised at the first and last eligible origin of every trial/horizon, and browser coverage includes rejection and recovery from an inconsistent evaluation. This audit changes response validation, not trained weights or model selection.
 
 The [closure acceptance report](../../quality/reports/closure-validation.json) records local regression results, bounded live timings, provider provenance, effective grants, dependency audits and their limitations. Measurements are tied to their observed environment; rerun acceptance after publication.

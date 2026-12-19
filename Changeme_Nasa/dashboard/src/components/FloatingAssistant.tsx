@@ -3,9 +3,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { Minus, Send, Trash2 } from 'lucide-react'
 import assistantIcon from '../assets/pixil-frame-0.svg'
 import { AssistantContext } from '../assistantContext'
+import { conversationHistoryFor, readChatReply, type ConversationTurn } from '../assistantConversation'
 import { hasSafeSource, messages, type ChatContext, type ChatReply } from '../../../../supabase/functions/chart-assistant/chatContract'
 
-type Turn = { question: string; reply: ChatReply; contextKey: string }
+type Turn = ConversationTurn
 
 const starterQuestions = [
   'Which investigations study flame spread?',
@@ -100,15 +101,12 @@ function FloatingAssistant({ context }: { context: ChatContext }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: question, context,
-          conversationHistory: turns.filter(turn => turn.reply.status === 'ANSWERED' && turn.reply.subjects.length).slice(-4).map(turn =>
-            ({ question: turn.question.slice(0, 300), subjects: turn.reply.subjects })),
+          conversationHistory: conversationHistoryFor(turns, contextKey, Boolean(context.forecast)),
         }),
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(30000)]),
       })
       if (response.ok) {
-        const data: ChatReply = await response.json()
-        if (data && Object.hasOwn(messages, data.status) && typeof data.answer === 'string' &&
-            Array.isArray(data.evidence) && Array.isArray(data.citations) && Array.isArray(data.subjects)) reply = data
+        reply = readChatReply(await response.json()) ?? failure
       }
     } catch {
       // Request errors share one user-facing state.

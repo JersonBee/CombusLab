@@ -20,6 +20,8 @@ const cases=[
   {name:'overall carbon dioxide follow-up',message:'And CO₂?'},
   {name:'overall oxygen follow-up',message:'And O₂?'},
   {name:'both gases in the applied window',message:'Compare both gases in this window.'},
+  {name:'switch back to overall as a continuation',message:'And overall?'},
+  {name:'carbon dioxide retains the switched overall scope',message:'And CO₂?'},
   {name:'explicit applied trial',message:`Explain the forecast for ${forecast.trial.toLowerCase()}.`},
   {name:'unsupported physical target',message:'Predict temperature in this forecast.'},
   {name:'reset does not reuse conversation data',message:'Explain this forecast.',reset:true},

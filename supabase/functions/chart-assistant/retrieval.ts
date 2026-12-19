@@ -144,7 +144,8 @@ export async function retrieve(request: ChatRequest, get: Get) {
       ? ['o2', 'co2'] : [carbon ? 'co2' : oxygen ? 'o2' : selected.channel]
     const windowPattern = /\b(this|current|applied|single) (forecast|window|plot|chart)\b/
     const scopeTurn = [...conversationHistory].reverse().find(turn => turn.subjects.includes(selected.trial) &&
-      (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, '')) || windowPattern.test(normal(turn.question))))
+      (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, '')) || windowPattern.test(normal(turn.question)) ||
+        overallPattern.test(normal(turn.question))))
     const overall = overallPattern.test(forecastQuery) || Boolean(continuation && !windowPattern.test(forecastQuery) &&
       scopeTurn && overallPattern.test(normal(scopeTurn.question)))
     if (overall) return forecastEvaluationEvidence(await get<unknown>('forecast-summary', {}), selected, value, channels) ?? unavailable

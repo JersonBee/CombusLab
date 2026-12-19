@@ -104,3 +104,16 @@ it('cancels requests on graph reset and bounds a stalled network response',async
   const stalled=expect(forecastJson('GET',new AbortController().signal)).rejects.toMatchObject({name:'TimeoutError'})
   await vi.advanceTimersByTimeAsync(12001);await stalled
 })
+it('preserves the actionable timeout when the response body reports a generic abort',async()=>{
+  vi.useFakeTimers()
+  vi.stubGlobal('fetch',vi.fn(async(url,init)=>({ok:true,json:()=>new Promise((resolve,reject)=>{
+    init.signal.addEventListener('abort',()=>reject(new DOMException('The operation was aborted.','AbortError')),{once:true})
+  })})))
+  const stalled=forecastJson('GET',new AbortController().signal).catch(error=>error)
+  await vi.advanceTimersByTimeAsync(12001)
+  expect(await stalled).toMatchObject({name:'TimeoutError',message:'Forecast data is taking longer than expected. Retry shortly.'})
+})
+it('turns an offline fetch failure into an actionable retry message',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async()=>{throw new TypeError('Failed to fetch')}))
+  await expect(forecastJson('GET',new AbortController().signal)).rejects.toThrow('Check your connection and retry.')
+})

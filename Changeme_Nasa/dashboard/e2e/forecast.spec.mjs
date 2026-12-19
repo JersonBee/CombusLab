@@ -101,6 +101,51 @@ test('reset during generation invalidates a late response', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Generate forecast', exact: true })).toBeEnabled()
 })
 
+test('malformed nested copilot replies cannot crash the page and a new question recovers', async ({ page }) => {
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  const valid={status:'ANSWERED',answer:'Verified recovery.',evidence:[],citations:[],subjects:['PSI-100:S1:r2'],relatedExperiments:[],relatedDatasets:[]}
+  let malformed=true
+  await page.route('**/api/assistant/chat',route=>route.fulfill({json:malformed?{...valid,citations:[null]}:valid}))
+  await page.goto('/forecast-lab')
+  await page.getByRole('button',{name:'Open assistant',exact:true}).click()
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('Explain this forecast.')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  const conversation=page.getByRole('log',{name:'Conversation'})
+  await expect(conversation.getByRole('alert')).toContainText('Please try again')
+  malformed=false
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('Try again.')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  await expect(conversation).toContainText('Verified recovery.')
+  expect(errors).toEqual([])
+})
+
+test('regenerating a forecast keeps old answers visible but excludes their conversation scope', async ({ page }) => {
+  const payloads=[]
+  await page.route('**/api/assistant/chat',route=>{
+    const input=route.request().postDataJSON();payloads.push(input)
+    return route.fulfill({json:{status:'ANSWERED',answer:'Verified selection.',evidence:[],citations:[],
+      subjects:[input.context.forecast.trial],relatedExperiments:[],relatedDatasets:[]}})
+  })
+  await page.goto('/forecast-lab')
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toBeVisible()
+  await page.getByRole('button',{name:'Open assistant',exact:true}).click()
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('Which model performed best overall?')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  await expect(page.getByRole('log',{name:'Conversation'})).toContainText('Verified selection.')
+  await page.getByRole('button',{name:'Minimize chat',exact:true}).click()
+  await page.getByRole('combobox',{name:'Horizon',exact:true}).selectOption('30')
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toContainText('horizon 30 s')
+  await page.getByRole('button',{name:'Restore assistant',exact:true}).click()
+  await expect(page.getByRole('log',{name:'Conversation'})).toContainText('Answer from an earlier applied selection')
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('And CO2?')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  await expect.poll(()=>payloads.length).toBe(2)
+  expect(payloads[1].conversationHistory).toEqual([])
+})
+
 test('failed generation preserves the previous applied chart and its labels', async ({ page }) => {
   await page.goto('/forecast-lab')
   await page.getByRole('button', { name: 'Generate forecast', exact: true }).click()
@@ -113,6 +158,73 @@ test('failed generation preserves the previous applied chart and its labels', as
   await page.getByRole('button', { name: 'Generate forecast', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('The previous applied forecast is still shown.')
   expect(await applied.innerText()).toBe(before)
+})
+
+test('offline metadata loading can retry and generate without reloading the page',async({page})=>{
+  let offline=true
+  await page.route('**/api/forecast',route=>offline?route.abort('internetdisconnected'):route.fallback())
+  await page.goto('/forecast-lab')
+  await expect(page.getByRole('alert')).toContainText('Check your connection and retry.')
+  offline=false
+  await page.getByRole('button',{name:'Retry loading the model',exact:true}).click()
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('applying another horizon cancels an old copilot answer and permits a fresh question',async({page})=>{
+  let release,received
+  const blocked=new Promise(resolve=>{release=resolve}),started=new Promise(resolve=>{received=resolve})
+  let calls=0
+  await page.route('**/api/assistant/chat',async route=>{
+    const input=route.request().postDataJSON(),first=++calls===1
+    if(first){received();await blocked}
+    await route.fulfill({json:{status:'ANSWERED',answer:first?'Obsolete horizon explanation.':'Current horizon explanation.',
+      evidence:[],citations:[],subjects:[input.context.forecast.trial],relatedExperiments:[],relatedDatasets:[]}}).catch(()=>{})
+  })
+  await page.goto('/forecast-lab')
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toBeVisible()
+  await page.getByRole('button',{name:'Open assistant',exact:true}).click()
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('Explain this forecast.')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  await started
+  await page.getByRole('button',{name:'Minimize chat',exact:true}).click()
+  await page.getByRole('combobox',{name:'Horizon',exact:true}).selectOption('30')
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toContainText('horizon 30 s')
+  release()
+  await page.getByRole('button',{name:'Restore assistant',exact:true}).click()
+  await page.getByLabel('Ask the assistant',{exact:true}).fill('Explain the current forecast.')
+  await page.getByRole('button',{name:'Send question',exact:true}).click()
+  const conversation=page.getByRole('log',{name:'Conversation'})
+  await expect(conversation).toContainText('Current horizon explanation.')
+  await expect(conversation).not.toContainText('Obsolete horizon explanation.')
+})
+
+test('long gas follow-ups preserve overall scope and explicit window/overall switches',async({page})=>{
+  await page.route('**/api/assistant/chat',async route=>{
+    const input=parseChatRequest(route.request().postDataJSON())
+    expect(input.conversationHistory.length).toBeLessThanOrEqual(4)
+    const reply=await answerChat(input,async(endpoint,params)=>endpoint==='forecast-summary'
+      ? {...engine.options(),evaluation:engine.evaluation()}
+      : engine.generate({trial:params.trial,origin_s:Number(params.origin_s),horizon_s:Number(params.horizon_s),model_version:params.model_version}),async()=>null)
+    await route.fulfill({json:reply})
+  })
+  await page.goto('/forecast-lab')
+  await page.getByRole('button',{name:'Generate forecast',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Applied forecast results'})).toBeVisible()
+  await page.getByRole('button',{name:'Open assistant',exact:true}).click()
+  const questions=[['Explain this window.','Applied window:'],['And overall?','held-out normalized MAE'],
+    ...Array.from({length:5},()=>['And CO2?','held-out normalized MAE']),
+    ['And this window?','Applied window:'],['And overall?','held-out normalized MAE'],['And O2?','held-out normalized MAE']]
+  const turns=page.getByRole('log',{name:'Conversation'}).locator('.assistant-chat-turn')
+  for(const [index,[question,expected]] of questions.entries()){
+    await page.getByLabel('Ask the assistant',{exact:true}).fill(question)
+    await page.getByRole('button',{name:'Send question',exact:true}).click()
+    await expect(turns).toHaveCount(index+1)
+    await expect(turns.last()).toContainText(expected)
+  }
 })
 
 test('an outdated model can reload verified metadata and generate again without a page refresh', async ({ page }) => {
