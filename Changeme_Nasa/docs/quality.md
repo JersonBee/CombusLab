@@ -15,6 +15,7 @@ The acceptance inventory below covers the current public application. Automated 
 | Data Lab | Applied export parameters, independent clear/reset, CSV/JSON values, nulls, bounds, units and precision | readings.test.mjs; quality/check_api.py; browser download test |
 | Safety Insights | Coverage by criterion, gaps, scenario application and reset | scenario-evidence.test.mjs; evaluation.spec.mjs |
 | Flight Notebook | Published frame sequence, observation/measurement choice, note download, notes surviving chart resets | flight-notebook.test.mjs; both browser suites |
+| Forecast Lab | Frozen model/parity, canonical observations, horizon prefixes, error recomputation, draft/application state, stale requests, model reload, independent graph/chat controls and grounded explanations | forecast-*.test.mjs; forecast.spec.mjs; live forecast/copilot checks |
 | Resources | Integrated versus external coverage, source links, investigation detail/not-found, mobile flowchart and focus | readings.test.mjs; both browser suites |
 | Inline assistant | Public requests, verified numbers, units/citations, fallback, invalid windows, quota and providers | chart-assistant.test.mjs; quality.spec.mjs |
 | Floating assistant | Follow-ups, applied context, grounded ranking, insufficient/out-of-scope evidence, invalid inputs, clear/cancel and delayed replies | floating-assistant.test.mjs; both browser suites |
@@ -110,12 +111,29 @@ Browser regressions independently alter airflow, oxygen, material, gravity and o
 
 Shared URLs are inputs as well: unsupported scenario enums, oxygen above 100%, oversized material filters and non-decimal time windows are invalid. Ranking and Safety Insights suppress invalid applied evaluations until corrected or reset. A recovered default gas window is explicitly labeled in the UI instead of silently interpreting an invalid URL as a new selection.
 
+## Forecast Lab acceptance
+
+The [scientific protocol](../../forecast/README.md) freezes 10 development and 3 final SAFFIRE trials, causal aggregation, complete-window exclusion, training-only scaling and equal trial/gas/horizon weights. Model selection and stopping rules cannot use final-trial values. The exported release is checked against independent PyTorch vectors before Node inference. Git preserves artifact bytes across Windows and Linux, including hashed JSON and Markdown.
+
+Public forecasts use a bounded, stateless same-origin endpoint. Only a trial, whole-second origin, supported horizon and model version are accepted. The server supplies observations and weights. Missing coverage, outdated versions and unavailable models produce explicit errors. Chart estimates, measured references and the original 1 Hz scoring reference remain distinct. Client and copilot validators recompute errors instead of accepting unchecked numbers.
+
+The copilot checks both individual windows and aggregate evaluation evidence. Explicit gas follow-ups keep the same applied time window. Overall explanations verify the model and evaluation-file hash, unique trial/gas/horizon cells, origin counts and equal-weight normalized scores. LLM-selected evidence cannot remove required comparisons or limitations. Forecast evidence bypasses the catalog cache. Pure shared evidence code has its own strict TypeScript check in CI.
+
+```sh
+node forecast/check_release.mjs Changeme_Nasa/server/modules/forecast/artifacts
+node Changeme_Nasa/dashboard/node_modules/typescript/bin/tsc --project supabase/functions/chart-assistant/tsconfig.json
+node forecast/check_production.mjs
+node forecast/check_copilot.mjs
+```
+
+The first two commands are local checks. The last two exercise public read/compute and assistant endpoints without login or credentials; they consume bounded API/provider quota. Live reports compare the deployed behavior with the verified local reference. [Release verification](../../forecast/reports/release-validation.json) records test counts, deployment scope, observed latency and limitations. Warm and cold-model timings are separate from provider latency. A cold-model header is not proof of a new platform process, and sparse cold samples do not certify a cold-start p95.
+
 ## Remaining scientific and release boundaries
 
 The [closure acceptance report](../../quality/reports/closure-validation.json) records local regression results, bounded live timings, provider provenance, effective grants, dependency audits and their limitations. Measurements are tied to their observed environment; rerun acceptance after publication.
 
 The current application uses catalog metadata, reported conditions, supported O₂/CO₂ channels, CLD Flame daily counts and published Notebook images. The older 420,421-row support master contains additional domains; its historical integration/expanded suites require the corresponding archived artifacts and are a separate reproduction check. The current release audit does not claim to have regenerated that complete historical master or to have independently compared every unused sensor/telemetry channel with its source.
 
-Original sensor calibration, sensor response delays, NASA image/instrument clock alignment and ambiguous experimental fields are not independently established by software tests. External research links provide context and do not automatically extend the numerical catalog. Every future predictive model must define its own eligible inputs, continuity, holdout strategy and error baseline; adjacent readings are correlated and the release contains only 13 series trials.
+Original sensor calibration, sensor response delays, NASA image/instrument clock alignment and ambiguous experimental fields are not independently established by software tests. External research links provide context and do not automatically extend the numerical catalog. Forecast Lab reports descriptive errors for its reserved trials; additional models or datasets require reviewed eligibility, continuity, holdout and baseline contracts. Adjacent readings are correlated and the release contains only 13 series trials.
 
-Close a release only after required checks pass, reported defects are resolved or the affected capability is explicitly excluded, and production smoke checks confirm the deployed commit and Edge Function. New quality changes remain local until the user supplies the commit message. Retain documented scientific restrictions after release.
+Close a release only after required checks pass, reported defects are resolved or the affected capability is explicitly excluded, and production smoke checks confirm the deployed commit and Edge Function. Retain documented scientific restrictions after release.

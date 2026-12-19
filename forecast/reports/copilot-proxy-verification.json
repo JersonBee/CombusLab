@@ -1,0 +1,114 @@
+{
+  "observed_on": "2026-12-19T03:14:38.854Z",
+  "status": "production_copilot_verified",
+  "endpoint": "https://combuslab.vercel.app/api/assistant/chat",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "selection": {
+    "trial": "PSI-100:S1:r2",
+    "origin_s": 30,
+    "horizon_s": 10,
+    "model_version": "forecast-5b9ca5945d8b630c",
+    "channel": "o2"
+  },
+  "results": [
+    {
+      "name": "applied oxygen forecast",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 3030.98
+    },
+    {
+      "name": "carbon dioxide follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 1424.5895999999998
+    },
+    {
+      "name": "overall assessment",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 1015.6975000000002
+    },
+    {
+      "name": "overall carbon dioxide follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 966.3829999999998
+    },
+    {
+      "name": "overall oxygen follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 959.4961999999996
+    },
+    {
+      "name": "both gases in the applied window",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 9,
+      "citations": 1,
+      "elapsed_ms": 844.2363999999998
+    },
+    {
+      "name": "explicit applied trial",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 1013.1245999999992
+    },
+    {
+      "name": "unsupported physical target",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 168.14730000000054
+    },
+    {
+      "name": "reset does not reuse conversation data",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 233.85419999999976
+    },
+    {
+      "name": "client arrays are rejected",
+      "http_status": 400,
+      "status": "ERROR",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 139.39329999999973
+    }
+  ],
+  "method": "Every live evidence card, citation, answer status and subject matched the canonical local reference; provider order may differ.",
+  "limitations": [
+    "Provider availability and quota vary. Verified evidence remains valid when a provider is not reported.",
+    "These checks cover retrospective reserved trials and do not establish predictive generalization or safety."
+  ],
+  "validated_application_commit": "b26e0cab2e43570c679bf757038b2caf17e71b07",
+  "production_deployment": "dpl_GqW1VVxvpLo44GHh2TXj9K89pnyb",
+  "production_origin": "https://combuslab.vercel.app",
+  "edge_function_version": 14
+}

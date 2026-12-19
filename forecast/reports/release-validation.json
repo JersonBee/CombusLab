@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "status": "release_verified",
+  "observed_on": "2026-12-19T03:22:55.252Z",
+  "validated_application_commit": "b26e0cab2e43570c679bf757038b2caf17e71b07",
+  "production_deployment": "dpl_GqW1VVxvpLo44GHh2TXj9K89pnyb",
+  "production_origin": "https://combuslab.vercel.app",
+  "publication_scope": "Stage 6 adds documentation and validation records; application code and immutable scientific artifacts are unchanged from the validated application commit.",
+  "model": {
+    "version": "forecast-5b9ca5945d8b630c",
+    "architecture": "LSTM",
+    "layers": 1,
+    "hidden_units": 32,
+    "history_s": 30,
+    "frequency_hz": 1,
+    "output_s": 30,
+    "horizons_s": [
+      5,
+      10,
+      30
+    ],
+    "baselines": [
+      "Ridge alpha=100",
+      "Persistence"
+    ],
+    "file_sha256": {
+      "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+      "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+      "evaluation.json": "74f8dd7f4d1171b7b30a751b6cac553c4784462bfaa472d6023c95b036d5b66a",
+      "deployment-data.json.gz": "c37f8661450e4758d041a7936431f286dd70d835b1389613d985083bf150166f",
+      "MODEL_CARD.md": "df1a0dfd4ab172271e68cc4cb8f66f5c4faa2d4cc57e17df84fc841c44d59243"
+    },
+    "manifest_sha256": "a56543311c85e1450fe1ddae7300bcb3f7c7c22a0b0b23c7f07aaacf6caa8dd0",
+    "snapshot_sha256": "f1143b338ff3db1d7c4d3387513d20e4cacc127580a7a90501ef592b5a7f3a9b"
+  },
+  "science": {
+    "development_trials": 10,
+    "reserved_trials": [
+      "PSI-100:S1:r2",
+      "PSI-98:S1:r2",
+      "PSI-99:2-9:r10"
+    ],
+    "common_final_origins": 2100,
+    "development_fits": 72,
+    "normalized_macro_mae": {
+      "rnn": 0.048854290092168365,
+      "ridge": 0.049154305553677995,
+      "persistence": 0.04935855818595237
+    },
+    "selection": "Equal trial, gas and horizon weights; training-only scaling; architecture, preprocessing and stopping chosen without final trials.",
+    "recovery": "A Colab runtime reset lost the original neural checkpoint. A replacement refit used the already selected configuration and was frozen before inspecting final errors. It did not reproduce the lost neural bytes. See TRAINING.md and the immutable recovery/refit acceptance records."
+  },
+  "quality": {
+    "ci": {
+      "run_id": 50435881895,
+      "run_number": 8,
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/JersonBee/CombusLab/actions/runs/50435881895"
+    },
+    "vitest": {
+      "tests": 231,
+      "files": 22,
+      "status": "passed"
+    },
+    "python": {
+      "tests": 47,
+      "status": "passed"
+    },
+    "playwright": {
+      "tests": 35,
+      "status": "passed"
+    },
+    "additional_checks": [
+      "Strict TypeScript for shared assistant contracts",
+      "Production build",
+      "Actual immutable release hashes and Python/Node numerical parity",
+      "Applied/draft changes, reset and stale response regression",
+      "Independent 1 Hz reference and gas/horizon metric recomputation"
+    ]
+  },
+  "production_api": {
+    "report": "production-api-verification.json",
+    "successful_sequential_requests": 21,
+    "warm_observations": 20,
+    "warm_p95_ms": 187.9022,
+    "cold_model_observations": 1,
+    "cold_model_max_ms": 1430.5960999999998,
+    "invalid_request_checks": 9,
+    "concurrent_requests": 3,
+    "status": "production_api_verified"
+  },
+  "copilot": {
+    "edge_function": "chart-assistant",
+    "edge_version": 14,
+    "edge_bundle_sha256": "5ef4858bc01db617a42bd9d3ed34a2cdf821a5654216cd0c42f74522bb54b099",
+    "direct_edge_report": "copilot-forecast-edge.json",
+    "public_proxy_report": "copilot-proxy-verification.json",
+    "cases_per_endpoint": 10,
+    "provider_observed": "groq",
+    "verification": "All evidence cards, citations, statuses and subjects matched the local canonical reference; unsupported targets and cleared selections require evidence rather than invention."
+  },
+  "browser": {
+    "origin": "https://combuslab.vercel.app",
+    "method": "Observed production browser controls, accessibility state and screenshot through the in-app browser.",
+    "passed": [
+      "Discover invitation opens Forecast Lab without login",
+      "Initial state contains no generated curves",
+      "Generate displays actual reference and all three models for O2 at origin 30 s / horizon 10 s",
+      "Changing draft horizon to 30 s and gas to CO2 keeps applied O2 / 10 s results until Generate",
+      "Generate applies CO2 / 30 s and changes curve label and errors",
+      "CO2 example exposes lower Ridge MAE than the LSTM",
+      "Explain this chart returns English canonical CO2 values, three comparisons and NASA PSI citation",
+      "And oxygen? preserves origin and horizon, explains O2 and explicitly states that the chart still plots CO2"
+    ],
+    "window_example": {
+      "trial": "PSI-100:S1:r2",
+      "origin_s": 30,
+      "horizon_s": 30,
+      "co2_mae_percentage_points": {
+        "rnn": 0.00123184,
+        "ridge": 0.000913215,
+        "persistence": 0.00158563
+      }
+    }
+  },
+  "limitations": [
+    "Retrospective reserved-trial demonstration, not a prospective safety prediction.",
+    "Only three final trials; overlapping windows do not establish independence, significance or transfer to other experiments.",
+    "No confidence intervals, causal conclusions or spacecraft safety guarantees.",
+    "Missing windows are excluded, not imputed. Signed instrument baselines are retained.",
+    "A cold model header denotes the unloaded-model path, not proof of a new Vercel process; sparse cold observations do not certify platform cold-start p95.",
+    "Provider availability, quotas and external service behavior can change; software tests do not prove absence of all defects."
+  ]
+}

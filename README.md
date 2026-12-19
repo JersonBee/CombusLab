@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://combuslab.vercel.app/"><strong>Open the dashboard</strong></a> ·
   <a href="https://combuslab.vercel.app/flight-notebook"><strong>Try Flight Notebook</strong></a> ·
+  <a href="https://combuslab.vercel.app/forecast-lab"><strong>Explore Forecast Lab</strong></a> ·
   <a href="https://www.spaceappschallenge.org/2026/challenges/flame-in-freefall/">NASA Space Apps Challenge</a>
 </p>
 
@@ -28,7 +29,7 @@
 
 ## Project summary
 
-CombusLab is an interactive research dashboard built for the 2026 NASA Space Apps Challenge, *Flame in Freefall*. It brings NASA microgravity combustion records into one place so students, researchers, and curious explorers can see how flames behave when gravity and airflow differ from everyday experience. Users can inspect synchronized gas readings, compare documented trial conditions, rank investigations for a fire-safety scenario, and ask a scientific copilot to explain the evidence with NASA citations. Flight Notebook turns a real SAFFIRE comparison into a guided investigation. Visitors follow published flame-front images, choose what they would measure next, and download an evidence note with their own observations. By making experimental conditions, missing measurements, and sources visible, CombusLab helps people find evidence relevant to spacecraft fire-safety questions and see where further testing is needed for future missions to the Moon and Mars.
+CombusLab is an interactive research dashboard built for the 2026 NASA Space Apps Challenge, *Flame in Freefall*. It brings NASA microgravity combustion records into one place so students, researchers, and curious explorers can see how flames behave when gravity and airflow differ from everyday experience. Users can inspect synchronized gas readings, compare documented trial conditions, rank investigations for a fire-safety scenario, and ask a scientific copilot to explain the evidence with NASA citations. Flight Notebook turns a real SAFFIRE comparison into a guided investigation. Visitors follow published flame-front images, choose what they would measure next, and download an evidence note with their own observations. Forecast Lab compares a small recurrent network, Ridge and persistence against recorded O₂ and CO₂ measurements from reserved trials. By making experimental conditions, missing measurements, prediction errors and sources visible, CombusLab helps people find evidence relevant to spacecraft fire-safety questions and see where further testing is needed for future missions to the Moon and Mars.
 
 ## Start with a question
 
@@ -38,6 +39,7 @@ CombusLab is an interactive research dashboard built for the 2026 NASA Space App
 | Do two trials share a material or similar gas conditions? | Open [Compare](https://combuslab.vercel.app/compare?a=PSI-98%3AS1%3Ar2&b=PSI-100%3AS1%3Ar2) with the SAFFIRE pair preselected. |
 | Which experiments could inform a lunar habitat question? | In [Ranking](https://combuslab.vercel.app/ranking), select the lunar preset and inspect the evidence behind each match. |
 | Can I take the measurements into my own analysis? | Open [Data Lab](https://combuslab.vercel.app/data-lab?experiment_id=PSI-100%3AS1%3Ar2), select the channel and time window, then export CSV or JSON. |
+| Can a short gas history anticipate the next few seconds? | Open [Forecast Lab](https://combuslab.vercel.app/forecast-lab), generate a 5-, 10- or 30-second forecast and compare its errors with the recorded future. |
 
 ## Explore the lab
 
@@ -48,6 +50,7 @@ CombusLab is an interactive research dashboard built for the 2026 NASA Space App
 | **Ranking and Safety Insights** | Match documented trial conditions to adjustable spacecraft, lunar, or Martian scenarios. See which criteria match, differ, or lack evidence. Scores measure relevance to the selected scenario. |
 | **Data Lab** | Inspect candidate variables and export available series or experimental conditions as CSV or JSON. |
 | **Flight Notebook** | Step through NASA's published SAFFIRE-I and SAFFIRE-III flame-front composites, compare gas readings, and download a Markdown evidence note with your proposed next measurement. |
+| **Forecast Lab** | Request O₂/CO₂ forecasts on reserved SAFFIRE trials, compare LSTM, Ridge and persistence, inspect actual measurements and MAE/RMSE, and ask the copilot about window or aggregate errors. |
 | **Scientific copilot** | Open the pixel-art copilot from any view, ask a follow-up about the active study or chart, and inspect NASA citations. The dashboard and copilot are public. |
 | **Resources** | Browse the NASA research library and see which investigations have integrated records, partial coverage, or external datasets. |
 
@@ -69,6 +72,24 @@ CombusLab is an interactive research dashboard built for the 2026 NASA Space App
 2. **Compare.** Open both trials side by side and check which conditions differ.
 3. **Record.** Choose what to measure next and save a Markdown evidence note with your own observations.
 
+## Inside Forecast Lab
+
+**A little look ahead, with the measurements beside it.**
+
+1. **Choose a recorded window.** Select a reserved SAFFIRE trial, an elapsed-time origin, a gas and a horizon of 5, 10 or 30 seconds.
+2. **Generate.** The server uses the preceding 30 seconds of observed O₂/CO₂ history at 1 Hz. A one-layer, 32-unit LSTM produces a complete 30-second curve; shorter horizons use its prefixes. Ridge and persistence use the same observed history.
+3. **Inspect the misses.** See all estimates beside the recorded future, compare MAE, RMSE and endpoint error in percentage points, then ask the copilot to explain the applied window or the held-out assessment.
+
+Model selection compared small GRUs and LSTMs using ten development trials in free Google Colab. Three complete trials were reserved for evaluation. Missing windows are excluded, and signed sensor baselines remain visible. The published [model card](Changeme_Nasa/server/modules/forecast/artifacts/MODEL_CARD.md) records the data, exported model and limitations.
+
+| Model | Held-out normalized MAE · lower is better |
+| --- | ---: |
+| LSTM (RNN) | 0.0488543 |
+| Ridge | 0.0491543 |
+| Persistence | 0.0493586 |
+
+These dimensionless scores give equal weight to trials, gases and horizons. The LSTM's improvement is small and descriptive; three trials and overlapping windows do not establish statistical significance or transfer to new spacecraft conditions. Individual windows can favor another model. This is an experimental retrospective demonstration with no safety guarantees or confidence intervals.
+
 ## Design and development
 
 We designed Flight Notebook around a question a visitor could investigate in a few minutes. How does changing airflow affect flame spread over the same fabric? Flight Notebook makes that question hands-on. A pixel-art flame marks the selected front in the published images, and the downloadable note captures the visitor's choice of measurement, their observations, and an open research question. The same trial pair opens directly in Compare. The visual identity combines a small pixel-art crew member with an orbital backdrop. The interface supports keyboard input and reduced motion.
@@ -81,13 +102,15 @@ We prioritized sources with documented units, usable clocks, and trial-level pro
 2. Ask **“Explain this chart”** or start with a study, for example **“What does SAFFIRE-I study?”** Then ask **“Which datasets?”** to continue on the same subject.
 3. Check the linked NASA citations and distinguish the recorded measurements from the calculations and comparisons used to explain them.
 
+In Forecast Lab, try **“Explain this forecast”**, **“And CO₂?”**, or **“Which model performed best overall?”** The copilot fetches canonical results again and checks the errors before replying. An explicit gas question can explain the other channel in the same applied time window while the chart keeps its current channel. Model estimates come from numerical inference; LLM providers select verified evidence.
+
 The chat is public. Minimizing it keeps the draft and conversation in the browser. The trash button clears both and cancels a pending request. The shared cache holds catalog evidence for five minutes. Each conversation remains in its own browser session.
 
 ## How to interpret the results
 
-Edit the controls, then press **Apply** to update a chart or evaluation. Pending changes are marked explicitly; the applied selection stays visible beside the results. Scenario presets follow the same rule. URLs preserve applied selections for sharing and browser navigation.
+In measured-series and scenario views, edit the controls, then press **Apply** to update a chart or evaluation. Pending changes are marked explicitly; the applied selection stays visible beside the results. Scenario presets follow the same rule. These views preserve applied selections in URLs for sharing and browser navigation. Forecast Lab uses **Generate forecast** to apply its trial, origin, horizon and plotted gas together.
 
-Use **Clear filters** to restore a search, **Reset chart** to return to the default channel and 0–60 second window, and **Reset evaluation** to restore the spacecraft scenario. Chart resets keep the selected trial or comparison pair. Conversation controls clear chat history separately, and Flight Notebook observations survive chart resets. Resources includes a **From NASA files to your chart** flowchart, linked directly from Dashboard.
+Use **Clear filters** to restore a search and **Reset evaluation** to restore the spacecraft scenario. In measured-series views, **Reset chart** returns to the default channel and 0–60 second window while keeping the selected trial or comparison pair. Forecast Lab's reset clears estimates and restores its default trial, origin, gas and horizon. Conversation controls clear chat history separately, and Flight Notebook observations survive chart resets. Resources includes a **From NASA files to your chart** flowchart, linked directly from Dashboard.
 
 | What the app shows | What to check before drawing a conclusion |
 | --- | --- |
@@ -95,6 +118,7 @@ Use **Clear filters** to restore a search, **Reset chart** to return to the defa
 | A scenario ranking | Each selected criterion has equal weight. Missing criteria stay in the denominator, so a score describes how much documented evidence matches the scenario. |
 | Flame-front images alongside gas charts | NASA's published composites and the gas traces use separate time references. The images illustrate the progression of the front and the gas charts show measured concentrations. |
 | Blank or unavailable values | A blank means a usable value is missing. Check the source and coverage before using the data in a calculation or model. |
+| A forecast curve | Dashed lines are model estimates. The recorded future is an evaluation reference, separate from the observed history used as input. Window errors and held-out aggregate scores describe different comparisons. |
 
 Equal ranking weights provide a reproducible baseline because scenario-specific priorities have not been validated. Two matches across four selected criteria yield 50% relevance. Oxygen uses ±2 percentage points and airflow ±2 cm/s; small changes inside a tolerance can keep the same score. The catalog coverage chart counts available trials independently of scenario matches. Lunar and Martian gravity differ from the microgravity experiments, and total pressure is unavailable in the integrated catalog. The interface and copilot expose these limits.
 
@@ -116,21 +140,28 @@ The [Physical Sciences Informatics (PSI) combustion index](https://www.nasa.gov/
 
 CombusLab uses a **modular monolith** for the dashboard and scientific API. Vercel deploys them together. The Node.js API serves the catalog, trial metadata, series, and exports through same-origin routes backed by read-only PostgreSQL queries. The scientific copilot routes through a Supabase Edge Function. The backend calculates and validates the evidence and citations, while the model selects and orders supported observations. A private, five-minute Supabase cache stores public catalog evidence. Recent conversation context stays in the browser, and the trash button clears it. A server-side backup can return evidence when the Edge Function is unavailable.
 
+Forecast Lab has a dedicated entry point in the same codebase and deployment. It verifies frozen weights, canonical trial traces and independent Python reference vectors before inference. The shared dashboard router does not load a native ML runtime. Forecast and evaluation evidence bypass the catalog cache and remain bound to the active model version.
+
 ```mermaid
 flowchart LR
   NASA["NASA PSI files"] --> Python["Python data pipeline"]
   Python --> DB["Supabase PostgreSQL"]
+  Python -->|Audited temporal windows| Training["Google Colab<br/>GRU/LSTM + Ridge"]
+  Training --> Artifacts["Frozen model<br/>and canonical traces"]
   UI["React dashboard"] --> API["Node.js API<br/>Vercel"]
+  UI --> Forecast["Forecast API<br/>Node.js numerical inference"]
+  Artifacts --> Forecast
   API --> DB
   API --> Edge["Scientific copilot<br/>Supabase Edge Function"]
   Edge --> Models["Groq · Workers AI · Pollinations"]
   Edge -->|Catalog cache| DB
+  Edge -->|Verified forecasts and evaluation| Forecast
   classDef navy fill:#111C30,stroke:#82A7FF,color:#F0F6FF
   classDef aqua fill:#1B2A42,stroke:#58E0ED,color:#F0F6FF
   classDef amber fill:#1B2A42,stroke:#F3BE78,color:#F0F6FF
-  class NASA,Python,DB navy
-  class UI,API aqua
-  class Edge,Models amber
+  class NASA,Python,DB,Artifacts navy
+  class UI,API,Forecast aqua
+  class Edge,Models,Training amber
 ```
 
 | Layer | Stack |
@@ -148,12 +179,13 @@ flowchart LR
 | --- | --- |
 | Development and iteration | Google Gemini, Anthropic Claude, and OpenAI Codex |
 | Copilot at runtime | Groq, Cloudflare Workers AI, and Pollinations AI |
+| Forecast models and references | PyTorch-trained LSTM, scikit-learn Ridge, and persistence; exported numerical inference in Node.js |
 
 ## Verification
 
 The [software and scientific data quality guide](Changeme_Nasa/docs/quality.md) documents functional coverage, source-specific contracts, original-source reconciliation and the release audit. GitHub Actions checks the small NASA source pipeline and ACME snapshot alongside the dashboard suite.
 
-Forecast Lab is under development. A small LSTM trained in Colab now has a verified release, compared with Ridge and persistence on three held-out SAFFIRE trials. Its improvement is small and descriptive, without a claim of statistical significance or transfer to other experiments. Python/Node parity, actual-release HTTP contracts and Vercel preview compatibility have passed; browser and production acceptance are still being completed. The [scientific protocol](forecast/README.md), [training record](forecast/TRAINING.md) and [serving guide](forecast/SERVING.md) document data separation, the replacement refit after a Colab runtime reset, model limitations and remaining release checks.
+Forecast Lab's [scientific protocol](forecast/README.md), [training record](forecast/TRAINING.md) and [serving guide](forecast/SERVING.md) document data separation, cross-language parity, release hashes and the replacement refit after a Colab runtime reset. The [release verification](forecast/reports/release-validation.json) records regression coverage and measured public API/copilot checks. Performance observations apply to the tested environment; sparse cold-model observations do not certify a platform cold-start p95.
 
 - **Data preparation.** The pipeline checks source versions and hashes, units, unique trial and timestamp keys, and clock alignment before exporting the synchronized table.
 - **API and evidence.** The Vitest suite covers export semantics, chart interpretation, comparisons, citations, conversation follow-ups, and cache fallback. Husky runs it before commits.

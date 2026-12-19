@@ -1,6 +1,6 @@
 # Forecast Lab · Scientific protocol
 
-Forecast Lab is being implemented in stages. **Stage 0 prepares and tests the data contract; it does not establish predictive accuracy.** Training, deployment compatibility and the public interface remain separate acceptance gates.
+Forecast Lab is available in the [public dashboard](https://combuslab.vercel.app/forecast-lab). This protocol records the data, temporal preparation and model-selection rules frozen before final evaluation. Training, numerical compatibility, interface behavior and production acceptance are checked separately; passing a software test does not establish physical sensor accuracy or generalization.
 
 ## Evidence and frozen partition
 
@@ -96,4 +96,10 @@ To reproduce the cross-language comparison in Colab, run `python forecast/export
 
 ## Scientific scope limits
 
-This is a retrospective held-out-trial demonstration. It does not predict real spacecraft emergencies, flame spread, extinction or causal effects. Thirteen trials and three final cases do not establish transfer to new campaigns, apparatus or materials. Sensor delay, calibration accuracy and video-to-instrument physical synchronization are not established by these software checks. All model accuracy and production-inference claims remain unverified until their respective stages pass.
+This is a retrospective held-out-trial demonstration. It does not predict real spacecraft emergencies, flame spread, extinction or causal effects. Thirteen trials and three final cases do not establish transfer to new campaigns, apparatus or materials. Sensor delay, calibration accuracy and video-to-instrument physical synchronization are not established by these software checks.
+
+## Published release
+
+The selected release is `forecast-5b9ca5945d8b630c`: one LSTM layer, 32 hidden units, 30 seconds of input at 1 Hz and a direct 30-second output. Ridge and persistence use the same observed history. The [training record](TRAINING.md) explains the 72 development fits, frozen selection and replacement refit after the free Colab runtime reset. The [model card](../Changeme_Nasa/server/modules/forecast/artifacts/MODEL_CARD.md) and [held-out evaluation](../Changeme_Nasa/server/modules/forecast/artifacts/evaluation.json) retain its scientific limitations.
+
+The [serving guide](SERVING.md) documents public API contracts, applied-chart state and canonical copilot evidence. The [release verification](reports/release-validation.json) ties software tests and live checks to the deployed model. Empirical errors are reported for three reserved trials; they do not imply a safety guarantee or a statistically significant advantage.

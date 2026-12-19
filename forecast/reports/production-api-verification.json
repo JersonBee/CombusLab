@@ -1,0 +1,322 @@
+{
+  "observed_on": "2026-12-19T03:13:02.533Z",
+  "status": "production_api_verified",
+  "origin": "https://combuslab.vercel.app",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "model_files": {
+    "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+    "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+    "evaluation.json": "74f8dd7f4d1171b7b30a751b6cac553c4784462bfaa472d6023c95b036d5b66a",
+    "deployment-data.json.gz": "c37f8661450e4758d041a7936431f286dd70d835b1389613d985083bf150166f",
+    "MODEL_CARD.md": "df1a0dfd4ab172271e68cc4cb8f66f5c4faa2d4cc57e17df84fc841c44d59243"
+  },
+  "samples": [
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 1430.5960999999998,
+      "model_cache": "cold",
+      "server_timing": "forecast;dur=123.537"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 187.9022,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=7.036"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 235.45470000000023,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=3.018"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 150.46290000000045,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=1.975"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 119.08389999999963,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.274"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 123.65220000000045,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=3.269"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 127.27250000000004,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.630"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 121.0647999999992,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.114"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 125.10420000000067,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.866"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 158.96090000000004,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.680"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 112.22609999999986,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.056"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 137.77050000000054,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=1.886"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 133.22409999999945,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.373"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 126.0666999999994,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=1.944"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 10,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 128.4411,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.741"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 155.83719999999994,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.049"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 114.64319999999952,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.103"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 30,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 128.13770000000022,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=1.979"
+    },
+    {
+      "selection": {
+        "trial": "PSI-100:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 125.86339999999927,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.138"
+    },
+    {
+      "selection": {
+        "trial": "PSI-98:S1:r2",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 115.66589999999997,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=1.921"
+    },
+    {
+      "selection": {
+        "trial": "PSI-99:2-9:r10",
+        "origin_s": 30,
+        "horizon_s": 5,
+        "model_version": "forecast-5b9ca5945d8b630c"
+      },
+      "elapsed_ms": 125.06950000000052,
+      "model_cache": "warm",
+      "server_timing": "forecast;dur=2.001"
+    }
+  ],
+  "validation": [
+    {
+      "name": "outdated version",
+      "http_status": 409,
+      "code": "MODEL_VERSION_MISMATCH"
+    },
+    {
+      "name": "unknown trial",
+      "http_status": 404,
+      "code": "TRIAL_NOT_FOUND"
+    },
+    {
+      "name": "incomplete history",
+      "http_status": 422,
+      "code": "INCOMPLETE_HISTORY"
+    },
+    {
+      "name": "unsupported horizon",
+      "http_status": 400,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "client measurements",
+      "http_status": 400,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "cross-site origin",
+      "http_status": 403,
+      "code": "REQUEST_REJECTED"
+    },
+    {
+      "name": "wrong content type",
+      "http_status": 415,
+      "code": "REQUEST_REJECTED"
+    },
+    {
+      "name": "malformed JSON",
+      "http_status": 400,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "oversized body",
+      "http_status": 413,
+      "code": "REQUEST_REJECTED"
+    }
+  ],
+  "concurrency": [
+    {
+      "http_status": 200,
+      "elapsed_ms": 138.0583999999999,
+      "model_cache": "warm"
+    },
+    {
+      "http_status": 200,
+      "elapsed_ms": 321.33880000000136,
+      "model_cache": "warm"
+    },
+    {
+      "http_status": 200,
+      "elapsed_ms": 316.97490000000107,
+      "model_cache": "warm"
+    }
+  ],
+  "warm_p95_ms": 187.9022,
+  "cold_model_observations": 1,
+  "cold_model_max_ms": 1430.5960999999998,
+  "limitations": [
+    "Warm p95 uses at least 20 successful end-to-end requests, including JSON transfer and parsing.",
+    "A cold model-cache header establishes the unloaded-model path; it does not prove a new platform process.",
+    "Sparse cold observations do not certify a platform cold-start p95. Copilot/provider latency is separate.",
+    "Concurrent 429 responses are valid instance admission control; Vercel may distribute requests across instances."
+  ],
+  "validated_application_commit": "b26e0cab2e43570c679bf757038b2caf17e71b07",
+  "production_deployment": "dpl_GqW1VVxvpLo44GHh2TXj9K89pnyb",
+  "production_origin": "https://combuslab.vercel.app"
+}
