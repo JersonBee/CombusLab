@@ -1,0 +1,112 @@
+{
+  "observed_on": "2026-12-19T03:00:09.389Z",
+  "status": "production_copilot_verified",
+  "endpoint": "https://lrgobqqrblpbdodgkvmb.supabase.co/functions/v1/chart-assistant",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "selection": {
+    "trial": "PSI-100:S1:r2",
+    "origin_s": 30,
+    "horizon_s": 10,
+    "model_version": "forecast-5b9ca5945d8b630c",
+    "channel": "o2"
+  },
+  "results": [
+    {
+      "name": "applied oxygen forecast",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 3151.6246
+    },
+    {
+      "name": "carbon dioxide follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 988.9789000000001
+    },
+    {
+      "name": "overall assessment",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 1121.4845999999998
+    },
+    {
+      "name": "overall carbon dioxide follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 855.5664999999999
+    },
+    {
+      "name": "overall oxygen follow-up",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 3,
+      "elapsed_ms": 3316.5910000000013
+    },
+    {
+      "name": "both gases in the applied window",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 9,
+      "citations": 1,
+      "elapsed_ms": 5559.097099999999
+    },
+    {
+      "name": "explicit applied trial",
+      "http_status": 200,
+      "status": "ANSWERED",
+      "provider": "groq",
+      "evidence_cards": 5,
+      "citations": 1,
+      "elapsed_ms": 1766.7658999999985
+    },
+    {
+      "name": "unsupported physical target",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 161.69440000000031
+    },
+    {
+      "name": "reset does not reuse conversation data",
+      "http_status": 200,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 140.8637000000017
+    },
+    {
+      "name": "client arrays are rejected",
+      "http_status": 400,
+      "status": "ERROR",
+      "provider": null,
+      "evidence_cards": 0,
+      "citations": 0,
+      "elapsed_ms": 152.85829999999987
+    }
+  ],
+  "method": "Every live evidence card, citation, answer status and subject matched the canonical local reference; provider order may differ.",
+  "limitations": [
+    "Provider availability and quota vary. Verified evidence remains valid when a provider is not reported.",
+    "These checks cover retrospective reserved trials and do not establish predictive generalization or safety."
+  ],
+  "edge_function_version": 14,
+  "bundle_sha256": "5ef4858bc01db617a42bd9d3ed34a2cdf821a5654216cd0c42f74522bb54b099"
+}

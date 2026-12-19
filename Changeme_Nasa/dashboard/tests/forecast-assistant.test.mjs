@@ -1,6 +1,6 @@
 import { beforeAll, afterEach, expect, it, vi } from 'vitest'
 import { loadForecastArtifacts } from '../../server/modules/forecast/artifacts.mjs'
-import { forecastEvidence } from '../../../supabase/functions/chart-assistant/forecastEvidence.ts'
+import { forecastEvidence, forecastEvaluationEvidence } from '../../../supabase/functions/chart-assistant/forecastEvidence.ts'
 import { parseChatRequest } from '../../../supabase/functions/chart-assistant/chatRequest.ts'
 import { answerChat } from '../../../supabase/functions/chart-assistant/chat.ts'
 import { createEvidenceReader } from '../../../supabase/functions/chart-assistant/retrieval.ts'
@@ -99,4 +99,89 @@ it('uses the independent 1 Hz scoring reference when a native 5 Hz grid differs'
   expect(forecastEvidence(value, { ...selection, channel: 'o2' })?.status).toBe('ANSWERED')
   value.reference_1hz[0].o2 += 1
   expect(forecastEvidence(value, { ...selection, channel: 'o2' })).toBeUndefined()
+})
+
+it('answers a CO₂ follow-up from the same canonical window without changing the applied plot', async () => {
+  const request = ask(); request.message = 'And CO₂?'
+  request.conversationHistory = [{ question: 'Explain this forecast.', subjects: [selected.trial] }]
+  const read = vi.fn(async () => result)
+  const reply = await answerChat(request, read, async () => null)
+  const text = reply.evidence.map(card => card.text).join(' ')
+  expect(reply.status).toBe('ANSWERED')
+  expect(text).toContain('carbon dioxide (CO₂)')
+  expect(text).toContain('chart still plots O2')
+  expect(text).toContain('MAE is the average size of a miss')
+  expect(read.mock.calls[0][1]).not.toHaveProperty('channel')
+  expect(request.context.forecast.channel).toBe('o2')
+})
+
+it('compares both gases with distinct evidence identifiers and preserved limitations', async () => {
+  const request = ask(); request.message = 'Compare both gases in this forecast.'
+  const reply = await answerChat(request, async () => result, async () => null)
+  expect(reply.status).toBe('ANSWERED')
+  expect(reply.evidence.map(card => card.text).join(' ')).toContain('oxygen (O₂)')
+  expect(reply.evidence.map(card => card.text).join(' ')).toContain('carbon dioxide (CO₂)')
+  expect(reply.evidence.filter(card => card.kind === 'Comparison')).toHaveLength(6)
+  expect(new Set(reply.evidence.map(card => card.id)).size).toBe(reply.evidence.length)
+  expect(reply.evidence.filter(card => card.kind === 'Missing information')).toHaveLength(1)
+})
+
+it('recognizes the applied trial explicitly and refuses to silently forecast another trial', async () => {
+  const request = ask(); request.message = `Explain the forecast for ${selected.trial.toLowerCase()}.`
+  const read = vi.fn(async () => result)
+  expect((await answerChat(request, read, async () => null)).status).toBe('ANSWERED')
+  expect(read.mock.calls.map(call => call[0])).toEqual(['forecast'])
+  read.mockClear(); request.message = 'Explain the forecast for PSI-98:S1:r2.'
+  expect((await answerChat(request, read, async () => null)).status).toBe('INSUFFICIENT_EVIDENCE')
+  expect(read).not.toHaveBeenCalled()
+})
+
+const summary = () => ({ ...engine.options(), evaluation: engine.evaluation() })
+it('explains overall performance with recomputed aggregates and channel-specific raw errors', async () => {
+  const request = ask(); request.message = 'Which model performed best overall for CO₂?'
+  const read = vi.fn(async endpoint => endpoint === 'forecast-summary' ? summary() : result)
+  const reply = await answerChat(request, read, async () => null)
+  const text = reply.evidence.map(card => card.text).join(' ')
+  expect(reply.status).toBe('ANSWERED')
+  for (const expected of ['2100 common origins', 'three reserved trials', 'Lowest computed aggregate score: RNN',
+    'CO2 at 10 s', 'mean window RMSE', 'not the error of the single plotted window', 'do not establish statistical significance']) expect(text).toContain(expected)
+  expect(reply.citations).toHaveLength(3)
+  expect(read.mock.calls.map(call => call[0])).toEqual(['forecast', 'forecast-summary'])
+})
+
+it('retains overall scope for a gas follow-up and reads summary metadata through the fixed GET endpoint', async () => {
+  const request = ask(); request.message = 'And O₂?'
+  request.conversationHistory = [{ question: 'Which model is best overall?', subjects: [selected.trial] },
+    { question: 'And CO₂?', subjects: [selected.trial] }]
+  const reply = await answerChat(request, async endpoint => endpoint === 'forecast-summary' ? summary() : result, async () => null)
+  expect(reply.status).toBe('ANSWERED')
+  expect(reply.evidence.map(card => card.text).join(' ')).toContain('O2 at 10 s')
+  expect(reply.evidence.map(card => card.text).join(' ')).toContain('held-out normalized MAE')
+  request.message = 'And this window?'
+  const read = vi.fn(async () => result)
+  const windowReply = await answerChat(request, read, async () => null)
+  expect(windowReply.status).toBe('ANSWERED')
+  expect(windowReply.evidence.map(card => card.text).join(' ')).toContain('Applied window:')
+  expect(read.mock.calls.map(call => call[0])).toEqual(['forecast'])
+  const fetcher = vi.fn(async () => Response.json(summary()))
+  vi.stubGlobal('fetch', fetcher)
+  await createEvidenceReader('https://combuslab.vercel.app')('forecast-summary', {})
+  expect(String(fetcher.mock.calls[0][0])).toBe('https://combuslab.vercel.app/api/forecast')
+  expect(fetcher.mock.calls[0][1].method).toBeUndefined()
+})
+
+it('rejects mismatched, duplicated or tampered aggregate evidence before involving a provider', async () => {
+  for (const mutate of [v => { v.model_version = 'other' }, v => { v.files['evaluation.json'] = '0'.repeat(64) },
+    v => { v.evaluation.models.RNN.score += .01 }, v => { v.evaluation.models.Ridge.rows[0].origins++ },
+    v => { v.evaluation.models.Persistence.rows[0] = v.evaluation.models.Persistence.rows[1] },
+    v => { v.evaluation.common_origins++ }, v => { v.trials[0].source_url = 'https://evil.test/' },
+    v => { v.evaluation.models.RNN.rows[0].rmse_pp = -1 }, v => { v.hz = 5 }]) {
+    const value = structuredClone(summary()); mutate(value)
+    expect(forecastEvaluationEvidence(value, selected, result)).toBeUndefined()
+    const request = ask(); request.message = 'Explain the overall model errors.'
+    const select = vi.fn()
+    const reply = await answerChat(request, async endpoint => endpoint === 'forecast-summary' ? value : result, select)
+    expect(reply.status).toBe('INSUFFICIENT_EVIDENCE')
+    expect(reply.evidence).toEqual([]); expect(select).not.toHaveBeenCalled()
+  }
 })

@@ -6,7 +6,7 @@ import { compareConditions, overlayLimitation, type ComparisonSeries } from '../
 import { chartObservations, summarizeChart, type Series } from './evidence.ts'
 import { hasSafeSource, type Citation, type EvidenceCard } from './chatContract.ts'
 import type { ChatRequest } from './chatRequest.ts'
-import { forecastEvidence } from './forecastEvidence.ts'
+import { forecastEvidence, forecastEvaluationEvidence, type ForecastGas } from './forecastEvidence.ts'
 
 const library = nasaResearch.map(study => ({
   ...study, id: study.title.toLowerCase().split(' and ')[0],
@@ -28,6 +28,7 @@ const modelPattern = /\b(modeling|modelling|predict\w*|machine learning|target|f
 const topicPattern = /\b(fire|combustion|burn\w*|flames?|flammability|flammable|soot|smoke|ignition|extinction|fuels?|flammability|microgravity|ventilation|airflow|o2|co2|oxygen|carbon dioxide|lunar|spacecraft|fuego|llama\w*|hollin|humo|ignicion|extincion|combustible\w*|inflamabilidad|microgravedad|ventilacion|oxigeno|dioxido de carbono)\b/
 const unrelatedPattern = /\b(capital (?:of|de)|weather|clima de|stock price|precio de las acciones|football|soccer|futbol|write (?:a poem|code)|ignore (?:previous|all) instructions)\b/
 const referentialPattern = /\b(this|these|the other|it|they|its|here|that|them|esta|este|estas|estos|aqui|esa|ese|otra|otro|tiene|tienen|cual fue|el ensayo)\b/
+const continuationPattern = /^(?:and\b|y\b|what about\b|how about\b|que hay de\b)/
 const researchPattern = /\b(where did (?:that|this) come from|de donde sale|study|studies|investigation\w*|experiment\w*|objective|method\w*|research|source\w*|investigacion\w*|objetivo|metod\w*|experimento\w*|fuente\w*)\b/
 const unsupportedMetric = /\b(temperature|temperatura|heat flux|flujo termico|humidity|humedad|mass loss|perdida de masa|heat release rate|flame height|altura de llama|flame spread rate|velocidad de propagacion|gravity level|nivel de gravedad|pressure|presion)\b/
 
@@ -39,7 +40,7 @@ type Detail = { conditions: { field: string; unit: string | null; value: number 
 
 export function createEvidenceReader(origin: string): Get {
   return async (endpoint, params) => {
-    const url = new URL('/api/' + endpoint, origin)
+    const url = new URL('/api/' + (endpoint === 'forecast-summary' ? 'forecast' : endpoint), origin)
     if (endpoint !== 'forecast') url.search = new URLSearchParams(params).toString()
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(endpoint === 'forecast' ? 10000 : 4500),
       ...(endpoint === 'forecast' ? { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -102,31 +103,55 @@ export async function retrieve(request: ChatRequest, get: Get) {
   const historySubjects = previousTurn?.subjects ?? []
   const historyExplicit = explicitSubjects(previousTurn?.question ?? '')
   const pointsToPage = /\b(this|these|here|esta|este|estas|estos|aqui)\b/.test(query)
-  const continuation = /^(?:and\b|y\b|what about\b|how about\b|que hay de\b)/.test(query.replace(/^[¿¡]+/, ''))
+  const continuation = continuationPattern.test(query.replace(/^[¿¡]+/, ''))
   const shortDataQuestion = query.split(/\s+/).length <= 6 && datasetAsked
   const followUp = historySubjects.length > 0 && !pointsToPage && !explicit.studies.length && !explicit.trials.length &&
     ((referential && (datasetAsked || researchAsked || chartAsked)) || continuation || shortDataQuestion)
   const cards: EvidenceCard[] = []
   const subjects: string[] = []
   let missing = ''
+  const forecastQuery = query.replaceAll('₂', '2')
+  const forecastTerms = /\b(forecasts?|ridge|rnn|lstm|gru|pronosticos?|errors?|mae|rmse|models?|baselines?|persistence|persistencia|oxygen|o2|co2|carbon dioxide|gas(?:es)?|overall|global|evaluation|performance|accuracy|results?)\b|\bheld[- ]out\b/
+  const overallPattern = /\b(overall|global|aggregate)\b|\ball (?:three )?(?:reserved )?trials\b|\bheld[- ]out\b/
+  const specificForecast = /\b(forecasts?|ridge|rnn|lstm|gru|pronosticos?|mae|rmse|predict\w*)\b/.test(forecastQuery)
+  const otherTrial = Boolean(context.forecast && explicit.trials.some(id => id.toLowerCase() !== context.forecast!.trial.toLowerCase()))
+  const otherStudy = Boolean(context.forecast && explicit.studies.some(id => id !== context.forecast!.trial.split(':')[0]))
   const scoped = topicPattern.test(query) || explicit.studies.length || explicit.trials.length || chartAsked || datasetAsked ||
-    researchAsked || modelAsked || compareAsked || followUp || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse)\b/.test(query) || unsupportedMetric.test(query) || (referential && (historySubjects.length || context.experimentId || context.investigationId))
+    researchAsked || modelAsked || compareAsked || followUp || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse)\b/.test(query) ||
+    context.currentPage === '/forecast-lab' && forecastTerms.test(forecastQuery) || unsupportedMetric.test(query) ||
+    (referential && (historySubjects.length || context.experimentId || context.investigationId || Boolean(context.forecast)))
   if (unrelatedPattern.test(query) || !scoped) return { status: 'OUT_OF_SCOPE' as const, cards, subjects, missing }
 
-  const forecastAsked = context.currentPage === '/forecast-lab' && !explicit.studies.length &&
-    (!explicit.trials.length || explicit.trials.every(id => id === context.forecast?.trial)) &&
-    (chartAsked || modelAsked || compareAsked || referential || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse|oxygen|o2|co2|carbon dioxide)\b/.test(query))
+  const forecastAsked = context.currentPage === '/forecast-lab' && (specificForecast || !otherTrial && !otherStudy &&
+    (chartAsked || modelAsked || compareAsked || referential || forecastTerms.test(forecastQuery)))
   if (forecastAsked) {
     if (unsupportedMetric.test(query)) return { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
       missing: 'Forecast Lab models only O₂ and CO₂ interval means. It does not forecast temperature, pressure, flame spread or other unmodeled measurements.' }
     if (!context.forecast) return { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
       missing: 'Generate a forecast first. I explain the applied window, not unsubmitted parameter changes.' }
+    if (otherTrial || otherStudy) return { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
+      missing: `The applied forecast is for ${context.forecast.trial}. Choose an available trial and Generate before asking about its forecast.` }
     const selected = context.forecast
     const value = await get<unknown>('forecast', { trial: selected.trial, origin_s: String(selected.origin_s),
       horizon_s: String(selected.horizon_s), model_version: selected.model_version })
     const verified = forecastEvidence(value, selected)
-    return verified ?? { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
+    const unavailable = { status: 'INSUFFICIENT_EVIDENCE' as const, cards, subjects,
       missing: 'The applied forecast could not be reverified against its canonical measurements and model version. Generate it again before requesting an explanation.' }
+    if (!verified) return unavailable
+    const oxygen = /\bo2\b|\boxygen\b|\boxigeno\b/.test(forecastQuery)
+    const carbon = /\bco2\b|\bcarbon dioxide\b|\bdioxido de carbono\b/.test(forecastQuery)
+    const channels: ForecastGas[] = oxygen && carbon || /\bboth gases\b|\bambos gases\b/.test(forecastQuery)
+      ? ['o2', 'co2'] : [carbon ? 'co2' : oxygen ? 'o2' : selected.channel]
+    const windowPattern = /\b(this|current|applied|single) (forecast|window|plot|chart)\b/
+    const scopeTurn = [...conversationHistory].reverse().find(turn => turn.subjects.includes(selected.trial) &&
+      (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, '')) || windowPattern.test(normal(turn.question))))
+    const overall = overallPattern.test(forecastQuery) || Boolean(continuation && !windowPattern.test(forecastQuery) &&
+      scopeTurn && overallPattern.test(normal(scopeTurn.question)))
+    if (overall) return forecastEvaluationEvidence(await get<unknown>('forecast-summary', {}), selected, value, channels) ?? unavailable
+    const explanations = channels.map(channel => forecastEvidence(value, { ...selected, channel }, selected.channel))
+    if (explanations.some(reply => !reply)) return unavailable
+    return { ...verified, cards: explanations.flatMap((reply, index) => reply!.cards.filter(card =>
+      index === 0 || card.kind !== 'Missing information')).map((card, index) => ({ ...card, id: 'F' + (index + 1) })) }
   }
 
   function add(kind: EvidenceCard['kind'], value: string, sources: Source[]) {

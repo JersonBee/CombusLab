@@ -43,6 +43,8 @@ Forecast Lab is available through Discover and navigation. Draft trial, origin, 
 
 The copilot receives only the applied selection and gas. Its evidence reader makes a fresh bounded POST to the server-owned forecast endpoint, verifies selection, units, source, aligned curves and independently recomputes both MAE and RMSE before presenting evidence cards. LLM providers can select evidence, but cannot supply new numerical predictions. Required measured values, all three comparisons and limitations survive provider selection or failure. Catalog cache is bypassed for forecast requests, preventing reuse across versions or windows.
 
+An explicit O₂ or CO₂ question can explain that channel in the same applied time window without changing the chart. Both-gas questions retain both sets of comparisons. Overall-performance questions retrieve the canonical evaluation separately, pin its version and evaluation-file hash to the current forecast, and verify trial counts, row uniqueness and normalized aggregates. Raw aggregate MAE/RMSE are labeled by gas and applied horizon; they are not single-window errors. Recent follow-ups retain that scope, while an explicit request for the current window switches back. Another trial requires Generate.
+
 An explanation after a chart reset requires a new generation. Earlier conversation answers remain marked as belonging to an earlier applied selection. Unsupported physical variables receive an explicit insufficient-evidence response.
 
 ## Verification status
@@ -51,7 +53,7 @@ The [Colab observation](reports/colab-evaluation-observation.json) records the d
 
 Those samples are a compatibility screen, not a production p95 certificate. Full public POST latency, cold-start sampling, concurrent requests and live Edge Function explanations must be verified after publication. Do not describe the predictive module as fully released until those checks pass.
 
-The copilot Edge Function is now version 12. Its [live checks](reports/copilot-edge-verification.json) confirm an existing measured-chart answer using Groq, generation-required guidance, refusal of unsupported forecast variables and rejection of client-supplied arrays. Full canonical forecast explanations still depend on publishing the new forecast API.
+The copilot Edge Function is now version 14. Its [forecast checks](reports/copilot-forecast-edge.json) compare ten live cases with the local canonical reference, including gas and aggregate follow-ups, reset behavior and invalid inputs. Earlier [compatibility checks](reports/copilot-edge-verification.json) retain the version-12 baseline. `node forecast/check_copilot.mjs` repeats the checks through the public Node proxy; passing an explicit full Edge Function URL tests that deployment directly. Reports are written to ignored `quality-results/` by default.
 
 Regression suites cover malformed releases, numerical parity, reserved-data separation, model selection, metrics, 1/5 Hz reference alignment, altered selections, actual-release HTTP behavior, stale responses, draft/application semantics and copilot evidence. Browser tests also exercise Discover access, regeneration, missing-window errors, graph reset and independent chat deletion.
 

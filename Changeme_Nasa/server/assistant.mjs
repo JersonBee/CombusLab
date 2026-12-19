@@ -19,7 +19,7 @@ function allowedOrigins() {
 }
 
 function readLocalEvidence(endpoint, params) {
-  if (endpoint === 'forecast') {
+  if (endpoint === 'forecast' || endpoint === 'forecast-summary') {
     // Fixed server-owned destination; never accept a model URL from chat input.
     const origin = process.env.NODE_ENV === 'production' ? 'https://combuslab.vercel.app' : 'http://127.0.0.1:8787'
     return createEvidenceReader(origin)(endpoint, params)

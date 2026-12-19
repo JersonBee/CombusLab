@@ -497,7 +497,7 @@ var hash = (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 var close = (a, b) => Math.abs(a - b) <= 1e-9 * (1 + Math.abs(b));
 var format$1 = (value) => new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 }).format(value);
 /** Only values fetched afresh from the fixed CombusLab API can enter this function. */
-function forecastEvidence(raw, selected) {
+function forecastEvidence(raw, selected, plottedChannel = selected.channel) {
 	const value = object(raw), selection = object(value?.selection), model = object(value?.model);
 	const provenance = object(value?.provenance), source = object(provenance?.source), units = object(value?.units);
 	const metrics = object(value?.metrics), comparisons = object(metrics?.models), predictions = object(value?.predictions);
@@ -562,13 +562,100 @@ function forecastEvidence(raw, selected) {
 		citations: [citation]
 	});
 	const gas = selected.channel, label = gas === "o2" ? "oxygen (O₂)" : "carbon dioxide (CO₂)";
-	add("Measured data", `Applied window: ${selected.trial}, origin ${selected.origin_s} s, horizon ${selected.horizon_s} s, ${label}. The last observed interval mean is ${format$1(observed.at(-1)[gas])}%; the recorded interval mean at the forecast endpoint is ${format$1(reference.at(-1)[gas])}%. The recorded future is shown for retrospective evaluation and is not an input to the forecast.`);
-	for (const result of validated) add("Comparison", `${result.name} on this applied window: MAE ${format$1(result.mae)}, RMSE ${format$1(result.rmse)}, endpoint absolute error ${format$1(result.endpoint)} percentage points against the common 1 Hz reference. Its predicted endpoint interval mean is ${format$1(result.points.at(-1)[gas])}%. ` + (result.name === "Persistence" ? "Persistence repeats the last observed value." : "This curve is a CombusLab model estimate, not a NASA measurement."));
-	add("Missing information", `Model ${selected.model_version}: ${model.kind}, ${history} seconds of history, ${hz} Hz. The full 30-second curve is generated directly; shorter horizons are prefixes. Three reserved trials are available. Window errors do not establish overall model superiority, statistical significance or performance on other experiments. Overlapping windows are not independent experiments. No confidence intervals, causal conclusions or spacecraft safety claims are supported. Missing windows are excluded, not imputed. Draft parameter changes require Generate before they change this explanation.`);
+	const lowest = Math.min(...validated.map((row) => row.mae));
+	const best = validated.filter((row) => row.mae === lowest).map((row) => row.name).join(" and ");
+	add("Measured data", `Applied window: ${selected.trial}, origin ${selected.origin_s} s, horizon ${selected.horizon_s} s, ${label}. The last observed interval mean is ${format$1(observed.at(-1)[gas])}%; the recorded interval mean at the forecast endpoint is ${format$1(reference.at(-1)[gas])}%. The recorded future is shown for retrospective evaluation and is not an input to the forecast.` + (gas !== plottedChannel ? ` You asked about ${label} in the same applied time window; the chart still plots ${plottedChannel.toUpperCase()}.` : ""));
+	for (const result of validated) add("Comparison", `${result.name} on this applied window: MAE ${format$1(result.mae)}, RMSE ${format$1(result.rmse)}, endpoint absolute error ${format$1(result.endpoint)} percentage points against the common 1 Hz reference. Its predicted endpoint interval mean is ${format$1(result.points.at(-1)[gas])}%. ` + (result.name === "Persistence" ? "Persistence repeats the last observed value." : "This curve is a CombusLab model estimate, not a NASA measurement.") + (result.name === "RNN" ? ` Lowest computed MAE in this gas and window: ${best}. This does not establish overall superiority.` : ""));
+	add("Missing information", `Model ${selected.model_version}: ${model.kind}, ${history} seconds of history, ${hz} Hz. MAE is the average size of a miss; RMSE gives larger misses more influence. The full 30-second curve is generated directly; shorter horizons are prefixes. Three reserved trials are available. Window errors do not establish overall model superiority, statistical significance or performance on other experiments. Overlapping windows are not independent experiments. No confidence intervals, causal conclusions or spacecraft safety claims are supported. Missing windows are excluded, not imputed. Draft parameters require Generate before they change the applied chart or time window.`);
 	return {
 		status: "ANSWERED",
 		cards,
 		subjects: [selected.trial],
+		missing: ""
+	};
+}
+/** Verify aggregate evidence independently; never trust a provider's score or winner. */
+function forecastEvaluationEvidence(raw, selected, current, channels = [selected.channel]) {
+	const options = object(raw), evaluation = object(options?.evaluation), models = object(evaluation?.models);
+	const provenance = object(object(current)?.provenance), files = object(options?.files), expectedFiles = object(provenance?.files);
+	const currentModel = object(object(current)?.model);
+	if (!options || options.schema !== "combuslab-forecast-options-v1" || options.model_version !== selected.model_version || ![1, 5].includes(options.hz) || options.hz !== currentModel?.hz || ![30, 60].includes(options.history_s) || options.history_s !== currentModel?.history_s || options.kind !== currentModel?.kind || ![
+		5,
+		10,
+		30
+	].includes(selected.horizon_s) || !provenance || provenance.model_version !== selected.model_version || !hash(options.manifest_sha256) || !hash(options.snapshot_sha256) || options.manifest_sha256 !== provenance.manifest_sha256 || options.snapshot_sha256 !== provenance.snapshot_sha256 || !files || !expectedFiles || !hash(files["evaluation.json"]) || files["evaluation.json"] !== expectedFiles["evaluation.json"] || !evaluation || evaluation.status !== "held_out_evaluation_complete" || evaluation.model_version !== selected.model_version || evaluation.manifest_sha256 !== options.manifest_sha256 || evaluation.snapshot_sha256 !== options.snapshot_sha256 || !Number.isSafeInteger(evaluation.common_origins) || evaluation.common_origins < 1 || !Array.isArray(options.trials) || options.trials.length !== 3 || !Array.isArray(evaluation.final_trial_ids) || new Set(evaluation.final_trial_ids).size !== 3 || evaluation.final_trial_ids.length !== 3 || !models || Object.keys(models).length !== 3 || !channels.length || channels.length > 2 || new Set(channels).size !== channels.length || channels.some((gas) => gas !== "o2" && gas !== "co2")) return;
+	const citations = [], ids = /* @__PURE__ */ new Set();
+	for (const item of options.trials) {
+		const trial = object(item);
+		if (!trial || typeof trial.id !== "string" || ids.has(trial.id) || !evaluation.final_trial_ids.includes(trial.id) || !hasSafeSource(trial.source_url) || new URL(trial.source_url).hostname !== "psi.nasa.gov") return;
+		ids.add(trial.id);
+		citations.push({
+			id: trial.source_url + "|" + trial.id,
+			title: "NASA PSI · SAFFIRE measurements",
+			url: trial.source_url,
+			experimentId: trial.id,
+			investigationId: trial.id.split(":")[0],
+			href: "/forecast-lab"
+		});
+	}
+	if (!ids.has(selected.trial)) return;
+	const originCounts = /* @__PURE__ */ new Map();
+	const verified = [];
+	for (const name of [
+		"RNN",
+		"Ridge",
+		"Persistence"
+	]) {
+		const model = object(models[name]), keys = /* @__PURE__ */ new Set();
+		if (!model || !finite(model.score) || model.score < 0 || model.reference_hz !== 1 || model.native_hz !== options.hz || !Array.isArray(model.rows) || model.rows.length !== 18) return;
+		let normalized = 0;
+		const rows = [];
+		for (const item of model.rows) {
+			const row = object(item);
+			if (!row || typeof row.trial !== "string" || !ids.has(row.trial) || !["o2", "co2"].includes(row.gas) || ![
+				5,
+				10,
+				30
+			].includes(row.horizon_s) || !Number.isSafeInteger(row.origins) || row.origins < 1 || [
+				"mae_pp",
+				"rmse_pp",
+				"endpoint_absolute_error_pp",
+				"normalized_mae"
+			].some((key) => !finite(row[key]) || row[key] < 0)) return;
+			const key = `${row.trial}|${row.gas}|${row.horizon_s}`;
+			if (keys.has(key) || originCounts.has(row.trial) && originCounts.get(row.trial) !== row.origins) return;
+			keys.add(key);
+			originCounts.set(row.trial, row.origins);
+			normalized += row.normalized_mae;
+			rows.push(row);
+		}
+		if (!close(normalized / 18, model.score)) return;
+		verified.push({
+			name,
+			score: model.score,
+			raw: channels.map((gas) => {
+				const selectedRows = rows.filter((row) => row.gas === gas && row.horizon_s === selected.horizon_s);
+				if (selectedRows.length !== 3) throw new Error("Incomplete verified aggregate");
+				return `${gas.toUpperCase()} at ${selected.horizon_s} s: mean MAE ${format$1(selectedRows.reduce((sum, row) => sum + row.mae_pp, 0) / 3)}, mean window RMSE ${format$1(selectedRows.reduce((sum, row) => sum + row.rmse_pp, 0) / 3)} percentage points`;
+			})
+		});
+	}
+	if ([...originCounts.values()].reduce((sum, count) => sum + count, 0) !== evaluation.common_origins) return;
+	const best = Math.min(...verified.map((row) => row.score)), winners = verified.filter((row) => row.score === best).map((row) => row.name).join(" and ");
+	const cards = [];
+	const add = (kind, text) => cards.push({
+		id: "F" + (cards.length + 1),
+		kind,
+		text,
+		citations
+	});
+	add("Derived calculation", `CombusLab evaluated ${evaluation.common_origins} common origins from three reserved trials, after development-only model selection. The dimensionless normalized MAE gives equal weight to trials, both gases and all three horizons, using development-only scales. Lowest computed aggregate score: ${winners}. The raw errors below average the three trials equally for the requested gas and applied ${selected.horizon_s}-second horizon.`);
+	for (const model of verified) add("Comparison", `${model.name}: held-out normalized MAE ${format$1(model.score)}. ${model.raw.join("; ")}. These are aggregate retrospective errors, not the error of the single plotted window.`);
+	add("Missing information", "MAE averages absolute misses; RMSE gives larger misses more influence. RMSE here is the mean of per-window RMSEs. Three independent trials and overlapping windows do not establish statistical significance, causal effects or transfer to new spacecraft conditions. A small aggregate difference does not make a model best for every gas, horizon or window. No confidence intervals or safety guarantees are supported.");
+	return {
+		status: "ANSWERED",
+		cards,
+		subjects: [...ids],
 		missing: ""
 	};
 }
@@ -638,11 +725,12 @@ var modelPattern = /\b(modeling|modelling|predict\w*|machine learning|target|fea
 var topicPattern = /\b(fire|combustion|burn\w*|flames?|flammability|flammable|soot|smoke|ignition|extinction|fuels?|flammability|microgravity|ventilation|airflow|o2|co2|oxygen|carbon dioxide|lunar|spacecraft|fuego|llama\w*|hollin|humo|ignicion|extincion|combustible\w*|inflamabilidad|microgravedad|ventilacion|oxigeno|dioxido de carbono)\b/;
 var unrelatedPattern = /\b(capital (?:of|de)|weather|clima de|stock price|precio de las acciones|football|soccer|futbol|write (?:a poem|code)|ignore (?:previous|all) instructions)\b/;
 var referentialPattern = /\b(this|these|the other|it|they|its|here|that|them|esta|este|estas|estos|aqui|esa|ese|otra|otro|tiene|tienen|cual fue|el ensayo)\b/;
+var continuationPattern = /^(?:and\b|y\b|what about\b|how about\b|que hay de\b)/;
 var researchPattern = /\b(where did (?:that|this) come from|de donde sale|study|studies|investigation\w*|experiment\w*|objective|method\w*|research|source\w*|investigacion\w*|objetivo|metod\w*|experimento\w*|fuente\w*)\b/;
 var unsupportedMetric = /\b(temperature|temperatura|heat flux|flujo termico|humidity|humedad|mass loss|perdida de masa|heat release rate|flame height|altura de llama|flame spread rate|velocidad de propagacion|gravity level|nivel de gravedad|pressure|presion)\b/;
 function createEvidenceReader(origin) {
 	return async (endpoint, params) => {
-		const url = new URL("/api/" + endpoint, origin);
+		const url = new URL("/api/" + (endpoint === "forecast-summary" ? "forecast" : endpoint), origin);
 		if (endpoint !== "forecast") url.search = new URLSearchParams(params).toString();
 		const response = await fetch(url, {
 			redirect: "error",
@@ -713,20 +801,26 @@ async function retrieve(request, get) {
 	const historySubjects = previousTurn?.subjects ?? [];
 	const historyExplicit = explicitSubjects(previousTurn?.question ?? "");
 	const pointsToPage = /\b(this|these|here|esta|este|estas|estos|aqui)\b/.test(query);
-	const continuation = /^(?:and\b|y\b|what about\b|how about\b|que hay de\b)/.test(query.replace(/^[¿¡]+/, ""));
+	const continuation = continuationPattern.test(query.replace(/^[¿¡]+/, ""));
 	const shortDataQuestion = query.split(/\s+/).length <= 6 && datasetAsked;
 	const followUp = historySubjects.length > 0 && !pointsToPage && !explicit.studies.length && !explicit.trials.length && (referential && (datasetAsked || researchAsked || chartAsked) || continuation || shortDataQuestion);
 	const cards = [];
 	const subjects = [];
 	let missing = "";
-	const scoped = topicPattern.test(query) || explicit.studies.length || explicit.trials.length || chartAsked || datasetAsked || researchAsked || modelAsked || compareAsked || followUp || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse)\b/.test(query) || unsupportedMetric.test(query) || referential && (historySubjects.length || context.experimentId || context.investigationId);
+	const forecastQuery = query.replaceAll("₂", "2");
+	const forecastTerms = /\b(forecasts?|ridge|rnn|lstm|gru|pronosticos?|errors?|mae|rmse|models?|baselines?|persistence|persistencia|oxygen|o2|co2|carbon dioxide|gas(?:es)?|overall|global|evaluation|performance|accuracy|results?)\b|\bheld[- ]out\b/;
+	const overallPattern = /\b(overall|global|aggregate)\b|\ball (?:three )?(?:reserved )?trials\b|\bheld[- ]out\b/;
+	const specificForecast = /\b(forecasts?|ridge|rnn|lstm|gru|pronosticos?|mae|rmse|predict\w*)\b/.test(forecastQuery);
+	const otherTrial = Boolean(context.forecast && explicit.trials.some((id) => id.toLowerCase() !== context.forecast.trial.toLowerCase()));
+	const otherStudy = Boolean(context.forecast && explicit.studies.some((id) => id !== context.forecast.trial.split(":")[0]));
+	const scoped = topicPattern.test(query) || explicit.studies.length || explicit.trials.length || chartAsked || datasetAsked || researchAsked || modelAsked || compareAsked || followUp || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse)\b/.test(query) || context.currentPage === "/forecast-lab" && forecastTerms.test(forecastQuery) || unsupportedMetric.test(query) || referential && (historySubjects.length || context.experimentId || context.investigationId || Boolean(context.forecast));
 	if (unrelatedPattern.test(query) || !scoped) return {
 		status: "OUT_OF_SCOPE",
 		cards,
 		subjects,
 		missing
 	};
-	if (context.currentPage === "/forecast-lab" && !explicit.studies.length && (!explicit.trials.length || explicit.trials.every((id) => id === context.forecast?.trial)) && (chartAsked || modelAsked || compareAsked || referential || /\b(forecast|ridge|rnn|lstm|gru|pronostico|error|mae|rmse|oxygen|o2|co2|carbon dioxide)\b/.test(query))) {
+	if (context.currentPage === "/forecast-lab" && (specificForecast || !otherTrial && !otherStudy && (chartAsked || modelAsked || compareAsked || referential || forecastTerms.test(forecastQuery)))) {
 		if (unsupportedMetric.test(query)) return {
 			status: "INSUFFICIENT_EVIDENCE",
 			cards,
@@ -739,17 +833,44 @@ async function retrieve(request, get) {
 			subjects,
 			missing: "Generate a forecast first. I explain the applied window, not unsubmitted parameter changes."
 		};
+		if (otherTrial || otherStudy) return {
+			status: "INSUFFICIENT_EVIDENCE",
+			cards,
+			subjects,
+			missing: `The applied forecast is for ${context.forecast.trial}. Choose an available trial and Generate before asking about its forecast.`
+		};
 		const selected = context.forecast;
-		return forecastEvidence(await get("forecast", {
+		const value = await get("forecast", {
 			trial: selected.trial,
 			origin_s: String(selected.origin_s),
 			horizon_s: String(selected.horizon_s),
 			model_version: selected.model_version
-		}), selected) ?? {
+		});
+		const verified = forecastEvidence(value, selected);
+		const unavailable = {
 			status: "INSUFFICIENT_EVIDENCE",
 			cards,
 			subjects,
 			missing: "The applied forecast could not be reverified against its canonical measurements and model version. Generate it again before requesting an explanation."
+		};
+		if (!verified) return unavailable;
+		const oxygen = /\bo2\b|\boxygen\b|\boxigeno\b/.test(forecastQuery);
+		const carbon = /\bco2\b|\bcarbon dioxide\b|\bdioxido de carbono\b/.test(forecastQuery);
+		const channels = oxygen && carbon || /\bboth gases\b|\bambos gases\b/.test(forecastQuery) ? ["o2", "co2"] : [carbon ? "co2" : oxygen ? "o2" : selected.channel];
+		const windowPattern = /\b(this|current|applied|single) (forecast|window|plot|chart)\b/;
+		const scopeTurn = [...conversationHistory].reverse().find((turn) => turn.subjects.includes(selected.trial) && (!continuationPattern.test(normal(turn.question).replace(/^[¿¡]+/, "")) || windowPattern.test(normal(turn.question))));
+		if (overallPattern.test(forecastQuery) || Boolean(continuation && !windowPattern.test(forecastQuery) && scopeTurn && overallPattern.test(normal(scopeTurn.question)))) return forecastEvaluationEvidence(await get("forecast-summary", {}), selected, value, channels) ?? unavailable;
+		const explanations = channels.map((channel) => forecastEvidence(value, {
+			...selected,
+			channel
+		}, selected.channel));
+		if (explanations.some((reply) => !reply)) return unavailable;
+		return {
+			...verified,
+			cards: explanations.flatMap((reply, index) => reply.cards.filter((card) => index === 0 || card.kind !== "Missing information")).map((card, index) => ({
+				...card,
+				id: "F" + (index + 1)
+			}))
 		};
 	}
 	function add(kind, value, sources) {
