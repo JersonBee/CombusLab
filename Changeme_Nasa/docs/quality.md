@@ -130,6 +130,8 @@ The first two commands are local checks. The last two exercise public read/compu
 
 ## Remaining scientific and release boundaries
 
+The [Forecast Lab follow-up audit](../../forecast/reports/quality-follow-up.json) records the additional quality review after release. Client-side checks now reject impossible coverage ranges, mismatched evaluation provenance, inconsistent scoring cadences and contradictory origin counts. Regression fixtures retain valid sparse, empty and single-origin coverage. The real immutable release is exercised at the first and last eligible origin of every trial/horizon, and browser coverage includes rejection and recovery from an inconsistent evaluation. This audit changes response validation, not trained weights or model selection.
+
 The [closure acceptance report](../../quality/reports/closure-validation.json) records local regression results, bounded live timings, provider provenance, effective grants, dependency audits and their limitations. Measurements are tied to their observed environment; rerun acceptance after publication.
 
 The current application uses catalog metadata, reported conditions, supported O₂/CO₂ channels, CLD Flame daily counts and published Notebook images. The older 420,421-row support master contains additional domains; its historical integration/expanded suites require the corresponding archived artifacts and are a separate reproduction check. The current release audit does not claim to have regenerated that complete historical master or to have independently compared every unused sensor/telemetry channel with its source.

@@ -58,6 +58,26 @@ test('Discover opens Forecast Lab; draft changes apply only on Generate and rese
   await expect(page.getByLabel('Plot channel')).toHaveValue('o2')
 })
 
+test('inconsistent evaluation is blocked and retry recovers without showing unchecked scores', async ({ page }) => {
+  let corrupt = true
+  await page.route('**/api/forecast', async route => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const value = { ...engine.options(), evaluation: structuredClone(engine.evaluation()) }
+    if (corrupt) value.evaluation.common_origins++
+    await route.fulfill({ json: value })
+  })
+  await page.goto('/forecast-lab')
+  await expect(page.getByRole('alert')).toContainText('origin total is inconsistent')
+  await expect(page.getByRole('region', { name: 'Held-out evaluation' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Generate forecast', exact: true })).toHaveCount(0)
+  corrupt = false
+  await page.getByRole('button', { name: 'Retry loading the model', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Held-out evaluation' })).toContainText('2,100')
+  await page.getByRole('button', { name: 'Generate forecast', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Applied forecast results' })).toBeVisible()
+})
+
 test('reset during generation invalidates a late response', async ({ page }) => {
   await page.goto('/forecast-lab')
   await expect(page.getByRole('button', { name: 'Generate forecast', exact: true })).toBeEnabled()

@@ -53,7 +53,10 @@ export function readForecastOptions(value: unknown): ForecastOptions {
       if (!c || !oneOf(c.horizon_s, [5, 10, 30]) || horizons.has(c.horizon_s) ||
         !Number.isSafeInteger(c.eligible_origins) || (c.eligible_origins as number) < 0 ||
         ((c.eligible_origins as number) > 0 && (!Number.isSafeInteger(c.first_origin_s) || !Number.isSafeInteger(c.last_origin_s) ||
-          (c.first_origin_s as number) < v.history_s || (c.last_origin_s as number) < (c.first_origin_s as number)))) {
+          (c.first_origin_s as number) < v.history_s || (c.last_origin_s as number) < (c.first_origin_s as number) ||
+          (c.last_origin_s as number) + c.horizon_s > trial.end_s ||
+          (c.eligible_origins as number) > (c.last_origin_s as number) - (c.first_origin_s as number) + 1)) ||
+        (c.eligible_origins === 0 && (c.first_origin_s !== null || c.last_origin_s !== null))) {
         throw new Error('The forecast horizon coverage could not be verified.')
       }
       horizons.add(c.horizon_s)
@@ -64,12 +67,16 @@ export function readForecastOptions(value: unknown): ForecastOptions {
     if (!evaluation || evaluation.status !== 'held_out_evaluation_complete' || evaluation.model_version !== v.model_version ||
       !Array.isArray(evaluation.final_trial_ids) || evaluation.final_trial_ids.length !== 3 ||
       new Set(evaluation.final_trial_ids).size !== 3 || evaluation.final_trial_ids.some(id => !ids.has(id)) ||
-      !Number.isSafeInteger(evaluation.common_origins) || (evaluation.common_origins as number) < 1 || !models) {
+      !Number.isSafeInteger(evaluation.common_origins) || (evaluation.common_origins as number) < 1 || !models ||
+      !hash(v.manifest_sha256) || !hash(v.snapshot_sha256) ||
+      evaluation.manifest_sha256 !== v.manifest_sha256 || evaluation.snapshot_sha256 !== v.snapshot_sha256) {
       throw new Error('The held-out evaluation does not match the available model.')
     }
+    const originCounts = new Map<unknown, number>()
     for (const name of forecastModels) {
       const model = record(models[name]), keys = new Set<string>()
-      if (!model || !finite(model.score) || model.score < 0 || !Array.isArray(model.rows) || model.rows.length !== 18) {
+      if (!model || !finite(model.score) || model.score < 0 || !Array.isArray(model.rows) || model.rows.length !== 18 ||
+        model.reference_hz !== 1 || model.native_hz !== v.hz) {
         throw new Error('The held-out model comparison is incomplete.')
       }
       let score = 0
@@ -81,9 +88,17 @@ export function readForecastOptions(value: unknown): ForecastOptions {
         }
         const key = `${row.trial}|${row.gas}|${row.horizon_s}`
         if (keys.has(key)) throw new Error('The held-out comparison contains repeated windows.')
+        if (!Number.isSafeInteger(row.origins) || (row.origins as number) < 1 ||
+          (originCounts.has(row.trial) && originCounts.get(row.trial) !== row.origins)) {
+          throw new Error('The held-out origin counts are inconsistent.')
+        }
+        originCounts.set(row.trial, row.origins as number)
         keys.add(key); score += row.normalized_mae as number
       }
       if (Math.abs(score / 18 - model.score) > 1e-9 * (1 + model.score)) throw new Error('The held-out aggregate is inconsistent.')
+    }
+    if ([...originCounts.values()].reduce((sum, count) => sum + count, 0) !== evaluation.common_origins) {
+      throw new Error('The held-out origin total is inconsistent.')
     }
   }
   return value as ForecastOptions

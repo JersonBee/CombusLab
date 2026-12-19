@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "quality_checks_passed",
+  "observed_on": "2026-12-19T06:25:11.836Z",
+  "baseline_commit": "b0a2efa0a77a912ad4d899e227cff0cdbb9831b2",
+  "scope": "Forecast Lab response validation and full existing application regression suite. No model fitting, feature selection or final-trial tuning.",
+  "model_version": "forecast-5b9ca5945d8b630c",
+  "immutable_model_files": {
+    "model.json": "b6adfb2c9ffaef9b4376a567aa13db204f95803d9e81930da5af54bbb8c856f2",
+    "parity-vectors.json": "7eef9c08ec866607c0b0613b994d57c1314a0638e7382d9ce242fba6c83ba188",
+    "evaluation.json": "74f8dd7f4d1171b7b30a751b6cac553c4784462bfaa472d6023c95b036d5b66a",
+    "deployment-data.json.gz": "c37f8661450e4758d041a7936431f286dd70d835b1389613d985083bf150166f",
+    "MODEL_CARD.md": "df1a0dfd4ab172271e68cc4cb8f66f5c4faa2d4cc57e17df84fc841c44d59243"
+  },
+  "findings": {
+    "description": "Client metadata validation accepted contradictory coverage or held-out summary metadata, although the deployed canonical server returned correct evidence.",
+    "reproduced_before_fix": 9,
+    "corrected": [
+      "Coverage extends beyond recorded trial",
+      "Eligible origin count exceeds stated bounds",
+      "Empty coverage has nonempty bounds",
+      "Evaluation snapshot or manifest differs from the options",
+      "Common origin total differs from trial counts",
+      "Trial counts differ across gases, horizons or models",
+      "Scoring cadence differs from the declared reference or model"
+    ],
+    "observed_production_scientific_error": false
+  },
+  "regression": {
+    "vitest_tests": 243,
+    "vitest_files": 22,
+    "python_tests": 47,
+    "browser_tests": 36,
+    "new_unit_cases": 12,
+    "new_browser_cases": 1,
+    "browser_recovery": "A corrupt evaluation blocks generation and unchecked scores; retry loads verified metadata and permits generation.",
+    "boundary_cases": "Immutable release first and last eligible origin for each of 3 trials and 3 horizons: 18 requests.",
+    "valid_coverage": "Sparse, empty and single-origin coverage remains accepted.",
+    "build": "passed",
+    "typescript": "passed",
+    "shared_assistant_typescript": "passed",
+    "production_dependency_audits": {
+      "backend_vulnerabilities": 0,
+      "frontend_vulnerabilities": 0
+    },
+    "model_parity": {
+      "cases": 3,
+      "maximum_absolute_error": 2.34269103671636e-7
+    }
+  },
+  "live_api": {
+    "observed_on": "2026-12-19T06:15:39.835Z",
+    "origin": "https://combuslab.vercel.app",
+    "status": "production_api_verified",
+    "sequential_requests": 21,
+    "invalid_request_checks": 9,
+    "concurrent_requests": 3,
+    "warm_p95_ms": 209.60640000000012,
+    "cold_model_observations": 1,
+    "cold_model_max_ms": 1261.8619999999999,
+    "validated_deployment": "dpl_EquZK6EMGxMsCEYdLPc2pxNpBnY1"
+  },
+  "live_copilot": {
+    "observed_on": "2026-12-19T06:15:50.298Z",
+    "endpoint": "https://combuslab.vercel.app/api/assistant/chat",
+    "status": "production_copilot_verified",
+    "cases": [
+      {
+        "name": "applied oxygen forecast",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "carbon dioxide follow-up",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "overall assessment",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "overall carbon dioxide follow-up",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "overall oxygen follow-up",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "both gases in the applied window",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "explicit applied trial",
+        "status": "ANSWERED",
+        "http_status": 200,
+        "provider": "groq"
+      },
+      {
+        "name": "unsupported physical target",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "http_status": 200,
+        "provider": null
+      },
+      {
+        "name": "reset does not reuse conversation data",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "http_status": 200,
+        "provider": null
+      },
+      {
+        "name": "client arrays are rejected",
+        "status": "ERROR",
+        "http_status": 400,
+        "provider": null
+      }
+    ],
+    "method": "Every live evidence card, citation, answer status and subject matched the canonical local reference; provider order may differ."
+  },
+  "test_execution_note": "The initial full browser run began its build before the validator edit and retained the old bundle: 35 original cases passed and the new rejection case failed as expected for that bundle. A fresh complete build and all 36 browser cases subsequently passed. The nine negative unit cases were also observed failing before the validator correction.",
+  "limitations": [
+    "Passing software checks is not proof of perfect predictive accuracy or absence of all defects.",
+    "No new independent scientific validation, safety certification, penetration test or distributed load test is claimed.",
+    "Live API/copilot checks above target the baseline deployment; post-publication smoke verification of the validation fix is recorded separately.",
+    "One unloaded-model observation is not a platform cold-start p95 certificate.",
+    "Missing or ambiguous NASA measurements retain existing exclusions and scientific caveats."
+  ]
+}
