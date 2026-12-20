@@ -26,6 +26,7 @@ export function DataJourney() {
     <p>Follow how published experiments become the evidence you explore in CombusLab.</p>
     <ol className="data-journey">
       {steps.map(({ title, text }) => <li key={title} className="svg-subpanel p-4 space-y-2">
+        <span className="journey-border-glint" aria-hidden="true" />
         <h3 className="font-semibold">{title}</h3><p className="text-sm">{text}</p>
       </li>)}
     </ol>
