@@ -101,9 +101,26 @@ export function Dashboard() {
         <div className="orbital-hero-content">
           <h1>Fire in microgravity</h1>
           <p>What happens to a flame in orbit? Explore NASA’s experiments one reading at a time.</p>
-          <Link className="resource-link orbital-notebook-link" to={cldFlame.path}>Open the ACME field notes <span aria-hidden="true">↗</span></Link>
-          <div><Link className="resource-link orbital-notebook-link mt-2" to="/flight-notebook">Try the SAFFIRE ventilation case <span aria-hidden="true">↗</span></Link></div>
-          <div><Link className="resource-link orbital-notebook-link mt-2" to="/resources#data-journey">Follow the data from NASA to your chart <span aria-hidden="true">↗</span></Link></div>
+          <nav className="hero-shortcuts" aria-label="Explore CombusLab">
+            <Link className="hero-shortcut" to={cldFlame.path}>
+              <span className="shortcut-orbit" aria-hidden="true"><i /><i /><i /></span>
+              <span className="shortcut-icon" aria-hidden="true">✳</span>
+              <span className="shortcut-copy"><strong>ACME field notes</strong><small>Explore flame experiments</small></span>
+              <span className="shortcut-arrow" aria-hidden="true">↗</span>
+            </Link>
+            <Link className="hero-shortcut" to="/flight-notebook">
+              <span className="shortcut-orbit" aria-hidden="true"><i /><i /><i /></span>
+              <span className="shortcut-icon" aria-hidden="true">◉</span>
+              <span className="shortcut-copy"><strong>SAFFIRE case</strong><small>Follow a ventilation event</small></span>
+              <span className="shortcut-arrow" aria-hidden="true">↗</span>
+            </Link>
+            <Link className="hero-shortcut" to="/resources#data-journey">
+              <span className="shortcut-orbit" aria-hidden="true"><i /><i /><i /></span>
+              <span className="shortcut-icon" aria-hidden="true">⌁</span>
+              <span className="shortcut-copy"><strong>NASA data journey</strong><small>From source files to chart</small></span>
+              <span className="shortcut-arrow" aria-hidden="true">↗</span>
+            </Link>
+          </nav>
         </div>
         <PixelFlame />
       </header>
