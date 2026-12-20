@@ -3,6 +3,8 @@
 .data-journey { display: grid; gap: 28px; counter-reset: journey; }
 .data-journey > li { position: relative; border: 1px solid #58E0ED65; counter-increment: journey; transition: border-color 220ms ease, background-color 220ms ease, transform 220ms ease; }
 .journey-border-glint { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; overflow: hidden; }
+.data-journey > li > :not(.journey-border-glint) { position: relative; z-index: 1; }
+.journey-border-glint { z-index: 0; }
 .journey-border-glint::before { content: ""; position: absolute; inset: -80%; background: conic-gradient(from 0deg, transparent 0 78%, #58E0ED20 84%, #58E0ED 89%, #F0F6FF 91%, #82A7FF 94%, transparent 100%); animation: journey-border-loop 5s linear infinite; }
 .journey-border-glint::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: #1B2A42; }
 @keyframes journey-border-loop { to { transform: rotate(1turn); } }
@@ -19,12 +21,12 @@
 .hero-shortcuts { display: grid; gap: 8px; margin-top: 16px; max-width: 470px; }
 .hero-shortcut { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; min-width: 0; justify-self: stretch; display: grid; grid-template-columns: 38px minmax(0,1fr) 22px; align-items: center; gap: 10px; min-height: 58px; overflow: hidden; padding: 8px 11px; border: 1px solid #526984a0; border-radius: 10px 17px 11px 16px; background: linear-gradient(105deg,#111c30ed,#1b2a42d9); color: var(--color-ink); text-decoration: none; transition: transform 180ms ease,border-color 180ms ease,background 180ms ease; }
 .hero-shortcut:hover,.hero-shortcut:focus-visible { transform: translateY(-2px); border-color: var(--color-cyan); background: linear-gradient(105deg,#173344f5,#1b2a42ed); }
-.shortcut-icon { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #82A7FF75; border-radius: 10px 13px 9px 13px; background: #080f1f; color: var(--color-cyan); font-size: 1.25rem; }
+.shortcut-icon { position: relative; z-index: 2; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #82A7FF75; border-radius: 10px 13px 9px 13px; background: #080f1f; color: var(--color-cyan); font-size: 1.25rem; }
 .shortcut-copy { display: grid; gap: 1px; min-width: 0; }
 .shortcut-copy strong { font: 600 .98rem var(--font-display); }
 .shortcut-copy small { color: var(--color-muted); font-size: .76rem; }
 .shortcut-arrow { color: var(--color-cyan); font-size: 1.1rem; }
-.shortcut-orbit { position: absolute; z-index: 0; inset: 5px auto auto 8px; width: 40px; height: 40px; border: 1px dashed #58e0ed75; border-radius: 50%; opacity: 0; pointer-events: none; }
+.shortcut-orbit { position: absolute; z-index: 1; top: 8px; left: 8px; width: 40px; height: 40px; border: 1px dashed #58e0ed75; border-radius: 50%; opacity: 0; pointer-events: none; }
 .shortcut-orbit i { position: absolute; top: 1px; left: 17px; width: 4px; height: 4px; background: var(--color-cyan); box-shadow: 0 0 7px var(--color-cyan); }
 .shortcut-orbit i:nth-child(2) { transform: rotate(120deg); transform-origin: 3px 19px; background: var(--color-orbital); }
 .shortcut-orbit i:nth-child(3) { transform: rotate(240deg); transform-origin: 3px 19px; background: var(--color-warning); }
