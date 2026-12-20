@@ -8,7 +8,7 @@
 .journey-border-glint::before { content: ""; position: absolute; inset: -80%; background: conic-gradient(from 0deg, transparent 0 78%, #58E0ED20 84%, #58E0ED 89%, #F0F6FF 91%, #82A7FF 94%, transparent 100%); animation: journey-border-loop 5s linear infinite; }
 .journey-border-glint::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: #1B2A42; }
 @keyframes journey-border-loop { to { transform: rotate(1turn); } }
-.data-journey > li::before { content: counter(journey, decimal-leading-zero); display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .55rem; border: 1px solid #82A7FF80; border-radius: 9px 13px 9px 13px; color: var(--color-cyan); background: #080F1F70; font: 700 .76rem var(--font-mono); }
+.journey-step-number { position: relative; z-index: 2; display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .55rem; border: 1px solid #82A7FF80; border-radius: 9px 13px 9px 13px; color: var(--color-cyan); background: #080F1F; font: 700 .76rem var(--font-mono); }
 .data-journey > li:hover, .data-journey > li:focus-within { transform: translateY(-3px); border-color: var(--color-cyan); background-color: #20334ddd; }
 .data-journey > li:not(:last-child)::after { content: ""; position: absolute; z-index: 1; bottom: -22px; left: calc(50% - 1px); width: 2px; height: 20px; background: linear-gradient(var(--color-cyan), #82A7FF55); box-shadow: 0 0 8px #58E0ED70; }
 @keyframes journey-pixel-orbit { to { transform: rotate(1turn); } }

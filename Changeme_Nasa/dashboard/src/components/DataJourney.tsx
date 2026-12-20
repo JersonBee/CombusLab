@@ -25,8 +25,9 @@ export function DataJourney() {
     <h2 className="svg-section-heading" id="data-journey-title">From NASA files to your chart</h2>
     <p>Follow how published experiments become the evidence you explore in CombusLab.</p>
     <ol className="data-journey">
-      {steps.map(({ title, text }) => <li key={title} className="svg-subpanel p-4 space-y-2">
+      {steps.map(({ title, text }, index) => <li key={title} className="svg-subpanel p-4 space-y-2">
         <span className="journey-border-glint" aria-hidden="true" />
+        <span className="journey-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <h3 className="font-semibold">{title}</h3><p className="text-sm">{text}</p>
       </li>)}
     </ol>
